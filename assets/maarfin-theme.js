@@ -446,7 +446,23 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
         text.style.cssText = 'margin:0;font-weight:600;text-transform:' + (['Plan', 'Status', 'Payment'].includes(label) ? 'capitalize' : 'none');
         list.append(term, text);
       }
+      const daysLeft = Math.ceil(remaining / day);
+      if (remaining > 0 && daysLeft <= 7) {
+        const bar = node('div');
+        bar.setAttribute('role', 'status');
+        bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid #f472b666;background:linear-gradient(120deg,#7c3aed33,#ec489933);font-weight:600';
+        const renew = button('Renew now', () => visit('/member/upgrade'));
+        renew.className = 'mf-renew';
+        renew.style.cssText += ';margin:0;background:linear-gradient(135deg,#2563eb,#7c3aed,#ec4899);border:0';
+        bar.append(node('span', daysLeft === 1 ? 'Your membership ends tomorrow.' :
+          'Your membership ends in ' + daysLeft + ' days.'), renew);
+        target.append(bar);
+      }
       target.append(list);
+      const stats = section(target, 'Watching');
+      const devices = section(target, 'Signed-in devices');
+      watchStats(stats);
+      deviceList(devices);
     }
     for (const [label, path] of [['Dashboard',''],['Renew or upgrade','/upgrade'],['Billing','/billing'],
         ['Profile','/profile'],['Support','/support'],['Redeem code','/upgrade']])
@@ -459,6 +475,103 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       qr.append(node('summary', 'Renew on another device'), image);
       target.append(qr);
     }
+  }
+  function section(target, title) {
+    const box = node('section');
+    box.style.cssText = 'margin:0 0 14px;padding:14px;border:1px solid #ffffff1f;border-radius:12px;background:#ffffff08';
+    const heading = node('strong', title);
+    heading.style.cssText = 'display:block;margin-bottom:8px;font-size:15px';
+    box.append(heading, node('p', 'Loading...'));
+    target.append(box);
+    return box;
+  }
+  function ago(value) {
+    const minutes = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 60000));
+    if (!(minutes >= 0)) return '';
+    if (minutes < 2) return 'active now';
+    if (minutes < 60) return minutes + ' min ago';
+    if (minutes < 1440) return Math.round(minutes / 60) + ' h ago';
+    return Math.round(minutes / 1440) + ' days ago';
+  }
+  // Only fill a section while it is on screen for the user who opened it.
+  function sectionGuard(box) {
+    const key = owner;
+    return () => box.isConnected && key === identity();
+  }
+  async function watchStats(box) {
+    const alive = sectionGuard(box);
+    const api = window.ApiClient;
+    try {
+      const result = await api.getJSON(api.getUrl('Items', { UserId: api.getCurrentUserId(), Recursive: true,
+        IncludeItemTypes: 'Movie,Episode', Filters: 'IsPlayed', SortBy: 'DatePlayed', SortOrder: 'Descending',
+        Limit: 50, Fields: 'UserData', EnableImages: false, EnableTotalRecordCount: false }));
+      if (!alive()) return;
+      const items = result.Items || result.items || [];
+      const field = (item, name) => item[name] ?? item[name[0].toLowerCase() + name.slice(1)];
+      const played = item => Date.parse(field(field(item, 'UserData') || {}, 'LastPlayedDate'));
+      const start = new Date();
+      start.setDate(1);
+      start.setHours(0, 0, 0, 0);
+      const month = items.filter(item => played(item) >= start.getTime());
+      const hours = month.reduce((sum, item) => sum + (field(item, 'RunTimeTicks') || 0), 0) / 36e9;
+      box.lastChild.remove();
+      const summary = node('p', month.length ? (month.length >= items.length && items.length === 50 ? '50+' : month.length) +
+        ' titles this month, about ' + Math.round(hours) + ' h' : 'Nothing finished this month yet.');
+      summary.style.margin = '0 0 6px';
+      box.append(summary);
+      for (const item of items.slice(0, 5)) {
+        const link = node('a');
+        const series = field(item, 'SeriesName');
+        link.textContent = (series ? series + ' - ' : '') + field(item, 'Name');
+        link.href = '#/details?id=' + encodeURIComponent(field(item, 'Id')) + '&serverId=' + encodeURIComponent(api.serverId?.() || '');
+        link.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:6px 0;color:#edfafc;text-decoration:none;border-top:1px solid #ffffff14';
+        const time = node('span', ago(field(field(item, 'UserData') || {}, 'LastPlayedDate')));
+        time.style.cssText = 'color:#a3a8c7;white-space:nowrap';
+        link.append(time);
+        link.onclick = clearHub;
+        box.append(link);
+      }
+    } catch { if (alive()) box.lastChild.textContent = 'Watch history unavailable.'; }
+  }
+  async function deviceList(box) {
+    const alive = sectionGuard(box);
+    const api = window.ApiClient;
+    const render = list => {
+      box.replaceChildren(box.firstChild);
+      for (const device of list) {
+        const row = node('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #ffffff14';
+        const label = node('span', (device.name || 'Unknown device') + (device.client ? ' · ' + device.client : ''));
+        if (device.current) {
+          const tag = node('b', ' This device');
+          tag.style.color = '#c4b5fd';
+          label.append(tag);
+        }
+        const state = node('span', device.playing ? 'Playing ' + device.playing : ago(device.lastActive));
+        state.style.cssText = 'color:#a3a8c7;text-align:right';
+        row.append(label, state);
+        box.append(row);
+      }
+      const others = list.filter(device => !device.current).length;
+      if (!others) return box.append(node('p', 'No other devices are signed in.'));
+      const signOut = button('Sign out other devices', async () => {
+        if (!confirm('Sign out every other device? They will need to sign in again.')) return;
+        signOut.disabled = true;
+        try {
+          await api.ajax({ type: 'POST', url: api.getUrl('Maarfin/Account/SignOutOthers'), dataType: 'json' });
+          if (!alive()) return;
+          await load();
+          if (alive()) box.append(node('p', 'Other devices signed out.'));
+        } catch { if (alive()) { signOut.disabled = false; box.append(node('p', 'Could not sign out other devices.')); } }
+      });
+      signOut.style.marginTop = '10px';
+      box.append(signOut);
+    };
+    const load = async () => {
+      const list = await api.getJSON(api.getUrl('Maarfin/Account/Devices'));
+      if (alive()) render(Array.isArray(list) ? list : []);
+    };
+    try { await load(); } catch { if (alive()) box.lastChild.textContent = 'Device list unavailable. Update the Maarfin plugin.'; }
   }
   // Custom Tabs: put <div data-maarfin-account></div> in a tab's HTML content and this fills it.
   // The tab added from the plugin page also calls window.maarfinAccountTabs() so it renders immediately.

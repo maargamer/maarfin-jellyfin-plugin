@@ -9,6 +9,22 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.1.0.1",
+        "targetAbi": "12.4.0.0",
+        "changelog": "Account tab adds a renewal reminder, watch stats and signed-in devices with sign out of other devices.",
+        "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.1.0/Maarfin-2.1.0-jf12.zip",
+        "checksum": "8664b9cb8eece359c3690be6c711996b",
+        "timestamp": "2026-12-21T23:57:27.072Z"
+      },
+      {
+        "version": "2.1.0.0",
+        "targetAbi": "10.11.5.0",
+        "changelog": "Account tab adds a renewal reminder, watch stats and signed-in devices with sign out of other devices.",
+        "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.1.0/Maarfin-2.1.0.zip",
+        "checksum": "6e0c1db62084c9f7f357b7a894a91d86",
+        "timestamp": "2026-12-21T23:57:27.104Z"
+      },
+      {
         "version": "2.0.0.1",
         "targetAbi": "12.4.0.0",
         "changelog": "Account tab in the member menu, plus one-click Account tab for Custom Tabs. Fixes the saved sign-in theme; apply the theme again after updating.",

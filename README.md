@@ -1,5 +1,15 @@
 ﻿# Maarfin for Jellyfin 10.11.5 and 12.4.0
 
+## Account tab in 2.1.0
+
+The Account view in the member menu and in Custom Tabs now shows:
+
+- A renewal reminder with a Renew now button when the membership ends within seven days.
+- Watching: titles finished this month with approximate hours, and the five most recently played titles. This uses the member's own Jellyfin history.
+- Signed-in devices: the member's devices with the current one marked and what each is playing. Sign out other devices signs out every other device of that member and keeps the current one signed in.
+
+Update the plugin, restart Jellyfin and refresh the Injector script.
+
 ## Account tab in 2.0.0
 
 The member menu next to the notification bell now has Account and Search tabs. Account shows the username, email, plan, status, expiry, payment status, member since and current stream, device and session use, followed by the portal links. It needs the portal feature and a uniquely linked member account.
@@ -74,7 +84,7 @@ When changing the theme CSS in dashboard.html, run `node build-theme.cjs` from j
 
 ## Jellyfin Web appearance in 1.4
 
-For manual installs use Maarfin-2.0.0-jf12.zip for 12.4.0 or Maarfin-2.0.0.zip for 10.11.5. Install one DLL per server.
+For manual installs use Maarfin-2.1.0-jf12.zip for 12.4.0 or Maarfin-2.1.0.zip for 10.11.5. Install one DLL per server.
 
 Open Dashboard → Plugins → Maarfin → Jellyfin Web appearance. Choose a palette and preview it locally. Leaving the page ends the preview. Apply to all users saves a marked block in Jellyfin's custom CSS. Reload the web client after saving. Native apps and clients that disable server CSS may ignore the theme.
 
