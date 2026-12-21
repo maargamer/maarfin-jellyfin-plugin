@@ -1,0 +1,29 @@
+[
+  {
+    "guid": "be917e92-5468-462d-947b-9a9fa488bdd1",
+    "name": "Maarfin",
+    "imageUrl": "https://raw.githubusercontent.com/maargamer/maarfin-jellyfin-plugin/main/assets/logo.png",
+    "overview": "Manage Maarfin memberships from Jellyfin.",
+    "description": "Monitor membership and playback, sync access and apply library and stream limits by plan.",
+    "owner": "Maarfin",
+    "category": "General",
+    "versions": [
+      {
+        "version": "2.0.0.1",
+        "targetAbi": "12.4.0.0",
+        "changelog": "Account tab in the member menu, plus one-click Account tab for Custom Tabs. Fixes the saved sign-in theme; apply the theme again after updating.",
+        "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.0.0/Maarfin-2.0.0-jf12.zip",
+        "checksum": "fa119a85e3d062669fa56be959ec6589",
+        "timestamp": "2026-12-21T23:48:13.609Z"
+      },
+      {
+        "version": "2.0.0.0",
+        "targetAbi": "10.11.5.0",
+        "changelog": "Account tab in the member menu, plus one-click Account tab for Custom Tabs. Fixes the saved sign-in theme; apply the theme again after updating.",
+        "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.0.0/Maarfin-2.0.0.zip",
+        "checksum": "754543e63b31802756a8e325efa9836c",
+        "timestamp": "2026-12-21T23:48:13.574Z"
+      }
+    ]
+  }
+]
