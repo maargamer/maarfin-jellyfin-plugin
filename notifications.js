@@ -8,15 +8,16 @@
     return el;
   };
   const bell = node('button');
-  bell.className = 'headerButton headerButtonRight paper-icon-button-light';
-  bell.style.position = 'relative';
+  bell.type = 'button';
+  bell.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;margin:18px 0 8px;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff0d;color:white;font:600 14px system-ui;cursor:pointer';
   bell.setAttribute('aria-label', 'Maarfin notifications');
   bell.setAttribute('aria-expanded', 'false');
   const icon = node('span');
   icon.className = 'material-icons notifications';
   const badge = node('span');
-  badge.style.cssText = 'position:absolute;top:0;right:0;font:700 11px/18px system-ui;color:#fff;background:linear-gradient(135deg,#7c3aed,#ec4899);box-shadow:0 0 10px #ec489980;border-radius:20px;min-width:18px';
-  bell.append(icon, badge);
+  badge.style.cssText = 'margin-left:auto;text-align:center;padding:0 4px;font:700 11px/18px system-ui;color:#fff;background:linear-gradient(135deg,#7c3aed,#ec4899);box-shadow:0 0 10px #ec489980;border-radius:20px;min-width:18px';
+  icon.setAttribute('aria-hidden', 'true');
+  bell.append(icon, node('span', 'Notifications'), badge);
   const panel = node('section');
   panel.className = 'mf-web-panel';
   panel.setAttribute('aria-label', 'Notifications');
@@ -67,6 +68,7 @@
   }
   function openFeed() {
     if (!owner || owner !== identity()) return;
+    clearHub();
     toast.remove();
     document.body.append(panel);
     bell.setAttribute('aria-expanded', 'true');
@@ -123,7 +125,7 @@
     if (!key && !document.hidden) loginRenewal();
     if (!key || document.hidden) return;
     const header = document.querySelector('.headerRight');
-    if (header && (!bridge || has('notifications')) && bell.parentNode !== header) header.prepend(bell);
+
     mountBridge(header);
     mountAccountTabs();
     mountHomeHero();

@@ -1,4 +1,4 @@
-﻿  // Follow Jellyfin Web navigation without rewriting movie titles or its web files.
+  // Follow Jellyfin Web navigation without rewriting movie titles or its web files.
   let brandingEnabled = false;
   let headObserver;
   let addedIcon;
@@ -15,8 +15,8 @@
         .replace(/(\s+[-|·–—]\s+)Jellyfin(?: Web)?$/i, '$1Maarfin');
       if (current !== brandedTitle) document.title = brandedTitle;
     }
-    const icons = document.head.querySelectorAll('link[rel~="icon"]');
-    if (!icons.length) {
+    const icons = document.head.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"],link[rel="apple-touch-icon-precomposed"]');
+    if (!document.head.querySelector('link[rel~="icon"]')) {
       addedIcon = document.createElement('link');
       addedIcon.rel = 'icon';
       addedIcon.type = 'image/png';

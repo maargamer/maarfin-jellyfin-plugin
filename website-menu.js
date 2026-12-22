@@ -126,7 +126,7 @@
   let hubTab = 'account';
   function openHub() {
     if (hub.isConnected) return clearHub();
-    if (!bridge || owner !== identity()) return;
+    if (!owner || owner !== identity()) return;
     close();
     toast.remove();
     launcher.setAttribute('aria-expanded', 'true');
@@ -141,6 +141,7 @@
     const exit = button('Close', clearHub);
     exit.style.float = 'right';
     hub.replaceChildren(exit, heading);
+    if (!bridge || has('notifications')) hub.append(bell);
     const tabs = [];
     if (has('portal')) tabs.push(['account', 'Account']);
     if (has('search') || has('requests')) tabs.push(['search', has('search') ? 'Search' : 'Request']);
@@ -609,12 +610,11 @@
     if (!hub.contains(e.target) && !launcher.contains(e.target)) clearHub();
   });
   function mountBridge(header) {
-    if (!bridge) return;
-    setMaarfinBrand(has('branding'));
+    if (bridge) setMaarfinBrand(has('branding'));
     if (!header) return;
-    if (has('portal') || has('search') || has('requests')) {
+    if (!bridge || has('notifications') || has('portal') || has('search') || has('requests')) {
       launcher.textContent = has('portal') && bridge.plan ? bridge.plan.replaceAll('_', ' ') : 'M';
       if (launcher.parentNode !== header) header.prepend(launcher);
     } else { launcher.remove(); clearHub(); }
-    if (!has('notifications')) { bell.remove(); close(); toast.remove(); }
+    if (bridge && !has('notifications')) { bell.remove(); close(); toast.remove(); }
   }

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Signing in to Jellyfin</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #07071a; color: #e5e7eb; font: 15px system-ui, sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box; text-align: center; }
+  img { height: 40px; }
+  .spin { width: 28px; height: 28px; border: 3px solid rgba(96,165,250,.25); border-top-color: #60a5fa; border-radius: 50%; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  a { color: #a78bfa; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <img src="Wordmark" alt="Maarfin" onerror="this.remove()">
+  <div class="spin" id="spin"></div>
+  <p id="status">Signing you in to Jellyfin…</p>
+  <p id="fallback" hidden><a id="login" href="../web/">Sign in with your Jellyfin password</a></p>
+</main>
+<script>
+(async () => {
+  const ticket = location.hash.slice(1);
+  history.replaceState(null, '', location.pathname);
+  const base = location.origin + location.pathname.replace(/\/Maarfin\/Sso\/?$/i, '');
+  document.getElementById('login').href = base + '/web/';
+  const fail = message => {
+    document.getElementById('spin').hidden = true;
+    document.getElementById('status').textContent = message;
+    document.getElementById('fallback').hidden = false;
+  };
+  if (!/^[A-F0-9]{64}$/.test(ticket)) return fail('This sign-in link is not valid. Open Jellyfin again from Maarfin.');
+
+  // Reuse Jellyfin Web's own device id so the session shows up as this browser.
+  let deviceId = localStorage.getItem('_deviceId2');
+  if (!deviceId) {
+    deviceId = btoa(navigator.userAgent + '|' + Date.now()).replace(/=/g, '1');
+    localStorage.setItem('_deviceId2', deviceId);
+  }
+  const ua = navigator.userAgent;
+  const device = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox'
+    : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Web Browser';
+  const quote = value => String(value).replace(/["\\]/g, '');
+  const call = async (path, body, auth) => {
+    const response = await fetch(base + path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: auth } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: 'omit', cache: 'no-store',
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(data.message || ''), { status: response.status });
+    return data;
+  };
+
+  try {
+    const info = await call('/System/Info/Public');
+    const auth = 'MediaBrowser Client="Jellyfin Web", Device="' + quote(device) + '", DeviceId="' + quote(deviceId) +
+      '", Version="' + quote(info.Version || '10.11.0') + '"';
+    const request = await call('/QuickConnect/Initiate', {}, auth);
+    await call('/Maarfin/Sso/Authorize', { ticket, code: request.Code });
+    const session = await call('/Users/AuthenticateWithQuickConnect', { Secret: request.Secret }, auth);
+
+    let credentials = {};
+    try { credentials = JSON.parse(localStorage.getItem('jellyfin_credentials') || '{}') || {}; } catch { /* start over */ }
+    const servers = Array.isArray(credentials.Servers) ? credentials.Servers : [];
+    const serverId = session.ServerId || info.Id;
+    const existing = servers.find(server => server.Id === serverId) || {};
+    const server = { ...existing, Id: serverId, Name: info.ServerName || existing.Name,
+      ManualAddress: base, LastConnectionMode: 2, DateLastAccessed: Date.now(),
+      AccessToken: session.AccessToken, UserId: session.User.Id };
+    credentials.Servers = [server, ...servers.filter(item => item.Id !== serverId)];
+    localStorage.setItem('jellyfin_credentials', JSON.stringify(credentials));
+    localStorage.setItem('enableAutoLogin', 'true');
+    location.replace(base + '/web/');
+  } catch (error) {
+    fail(error.status === 409 || error.status === 403 ? error.message || 'Sign-in is not available.'
+      : error.status === 401 ? 'This sign-in link has expired. Open Jellyfin again from Maarfin.'
+      : 'Could not sign you in automatically.');
+  }
+})();
+</script>
+</body>
+</html>

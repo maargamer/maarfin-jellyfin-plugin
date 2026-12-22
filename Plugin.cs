@@ -44,6 +44,9 @@ public sealed class MaarfinController : ControllerBase
         AllowAutoRedirect = false, UseCookies = false
     }) { Timeout = TimeSpan.FromSeconds(6), MaxResponseContentBufferSize = 16384 };
 
+    [AllowAnonymous, HttpGet("BrandIcon")]
+    public IActionResult BrandIcon() => File(typeof(Plugin).Assembly.GetManifestResourceStream("Maarfin.brandicon.png")!, "image/png");
+
     [AllowAnonymous, HttpGet("Logo")]
     public IActionResult Logo() => File(typeof(Plugin).Assembly.GetManifestResourceStream("Maarfin.logo.png")!, "image/png");
 

@@ -54,14 +54,47 @@ public static class LogoPatch
 
     // Relative to /web/, so a Jellyfin base URL keeps working.
     private const string Block = Marker + """
-<link rel="icon" type="image/png" href="../Maarfin/Logo">
-<link rel="apple-touch-icon" href="../Maarfin/Logo">
+<link rel="icon" type="image/png" href="../Maarfin/BrandIcon">
+<link rel="apple-touch-icon" href="../Maarfin/BrandIcon">
 <style id="maarfin-logo">
+html img.logoScreenSaverImage {
+  content:url("../Maarfin/Wordmark") !important;
+  width:min(72vw,414px) !important;height:auto !important;
+  margin-left:max(-36vw,-207px) !important;margin-top:max(-10.44vw,-60px) !important;
+  object-fit:contain;filter:brightness(1.35);
+}
+html :is(.splashLogo,.adminDrawerLogo,.MuiAppBar-root,.skinHeader) img:is([src*="banner-dark"],[src*="banner-light"]) {
+  content:url("../Maarfin/Wordmark") !important;object-fit:contain;filter:brightness(1.35);
+}
+
 header.MuiAppBar-root img[src*="icon-transparent"]{content:url("../Maarfin/Wordmark");width:auto!important;height:1.9em!important;max-width:9.5em!important;max-height:none!important;object-fit:contain}
 .skinHeader .pageTitleWithDefaultLogo{background-image:url("../Maarfin/Wordmark")!important;background-size:contain!important;background-repeat:no-repeat!important;width:6em!important;max-width:29vw}
 .splashLogo{background-image:url("../Maarfin/Wordmark")!important;background-size:contain!important;background-repeat:no-repeat!important}
 .adminDrawerLogo img,.dashboardDocument :is(.MuiDrawer-paper,.dashboard-appBar) img[alt="Jellyfin" i]{content:url("../Maarfin/Wordmark");width:138px;height:40px;object-fit:contain}
 @media(max-width:420px){header.MuiAppBar-root img[src*="icon-transparent"]{height:1.6em!important;max-width:7.5em!important}}
+/* Jellyfin 12: only the home button containing the server icon. */
+html a.MuiButton-root:has(.MuiButton-startIcon img[src*="icon-transparent"]) {
+  font-size:0!important;letter-spacing:0!important;padding:4px 10px!important;
+  min-width:0!important;border-radius:12px;line-height:1!important;
+}
+html a.MuiButton-root:has(.MuiButton-startIcon img[src*="icon-transparent"]) .MuiButton-startIcon {
+  margin:0!important;font-size:1rem!important;
+}
+html a.MuiButton-root .MuiButton-startIcon img[src*="icon-transparent"],
+html .MuiDrawer-paper .MuiListItemIcon-root img[src*="icon-transparent"] {
+  content:url("../Maarfin/Wordmark")!important;width:clamp(90px,13vw,144px)!important;
+  height:auto!important;max-width:none!important;max-height:42px!important;
+  object-fit:contain;filter:brightness(1.38);
+}
+html .MuiDrawer-paper .MuiListItemIcon-root:has(img[src*="icon-transparent"]) + .MuiListItemText-root .MuiListItemText-primary {
+  display:none!important;
+}
+html .MuiDrawer-paper .MuiListItemIcon-root:has(img[src*="icon-transparent"]) {margin-inline-end:12px}
+html .MuiDrawer-paper .MuiListItemIcon-root:has(img[src*="icon-transparent"]) + .MuiListItemText-root .MuiListItemText-secondary {font-size:.72rem;opacity:.78}
+html a.MuiButton-root:has(.MuiButton-startIcon img[src*="icon-transparent"]):focus-visible {outline:2px solid #acbaff;outline-offset:2px}
+@media(max-width:600px){
+ html a.MuiButton-root .MuiButton-startIcon img[src*="icon-transparent"] {width:86px!important}
+}
 </style>
 """;
 

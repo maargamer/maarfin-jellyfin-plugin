@@ -9,6 +9,22 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.5.3.1",
+        "targetAbi": "12.4.0.0",
+        "changelog": "Open Jellyfin from Maarfin already signed in (needs Quick Connect). Home spotlight with controls, Surprise me and watch progress. Maarfin screensaver, browser icons, Jellyfin 12.4 branding and login styling. Notifications in the Maarfin member menu.",
+        "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.5.3/Maarfin-2.5.3-jf12.zip",
+        "checksum": "0da0348244d2827720cc5947da0964bc",
+        "timestamp": "2026-12-22T12:28:55.651Z"
+      },
+      {
+        "version": "2.5.3.0",
+        "targetAbi": "10.11.5.0",
+        "changelog": "Open Jellyfin from Maarfin already signed in (needs Quick Connect). Home spotlight with controls, Surprise me and watch progress. Maarfin screensaver, browser icons, Jellyfin 12.4 branding and login styling. Notifications in the Maarfin member menu.",
+        "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.5.3/Maarfin-2.5.3.zip",
+        "checksum": "b604a89a375449fee06514a73d94ce31",
+        "timestamp": "2026-12-22T12:28:55.656Z"
+      },
+      {
         "version": "2.2.0.1",
         "targetAbi": "12.4.0.0",
         "changelog": "Fuller Account view with profile, membership progress, stats, access, referrals and support. Full Maarfin logo in Jellyfin Web through File Transformation.",

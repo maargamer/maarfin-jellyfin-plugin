@@ -1,5 +1,11 @@
 ﻿# Maarfin for Jellyfin 10.11.5 and 12.4.0
 
+## Sign in from Maarfin
+
+Members click Open Jellyfin on the Maarfin dashboard, or the Jellyfin Client tile, and Jellyfin Web opens already signed in, without a Jellyfin password. Maarfin gives the browser a single-use link to /Maarfin/Sso on Jellyfin that expires after 60 seconds. The plugin checks the link with Maarfin using the plugin key and approves a Quick Connect request for the member's linked Jellyfin account. Only active members with a linked account can use it, and membership is checked again when the link is used.
+
+It needs Quick Connect turned on in Jellyfin (Dashboard → General → Quick Connect, on by default), the Maarfin URL and plugin key set in the plugin, and the Jellyfin public URL set in Maarfin. If any of these is missing, the button opens the normal Jellyfin sign-in page.
+
 ## Account view and server logo in 2.2.0
 
 The Account view in the member menu and in Custom Tabs now opens with the member's profile picture, name, email, plan, status and Discord name, followed by a membership period progress bar and tiles for movies and episodes watched, hours this month and favorites. Sections cover membership details with the last plan changes and code redemptions, access (streams, devices, sessions, libraries, downloads and parental limit), recently watched titles, signed-in devices, the referral code with a copy button, and open support tickets and media requests. Deploy the updated Maarfin backend with the plugin so the extra account details are sent.

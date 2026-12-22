@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head><title>Maarfin</title></head>
 <body>
@@ -342,6 +342,84 @@ html #loginPage .raised.cancel:hover {background:{{accent}}24 !important}
 html .inputLabelFocused {color:{{accent}} !important}
 html .MuiAppBar-root img[src*="icon-transparent"] {
   content:var(--maarfin-wordmark);width:auto !important;height:1.9em !important;max-width:9.5em !important;max-height:none !important;object-fit:contain;
+}
+/* Jellyfin 12: only the home button containing the server icon. */
+html a.MuiButton-root:has(.MuiButton-startIcon img[src*="icon-transparent"]) {
+  font-size:0!important;letter-spacing:0!important;padding:4px 10px!important;
+  min-width:0!important;border-radius:12px;line-height:1!important;
+}
+html a.MuiButton-root:has(.MuiButton-startIcon img[src*="icon-transparent"]) .MuiButton-startIcon {
+  margin:0!important;font-size:1rem!important;
+}
+html a.MuiButton-root .MuiButton-startIcon img[src*="icon-transparent"],
+html .MuiDrawer-paper .MuiListItemIcon-root img[src*="icon-transparent"] {
+  content:var(--maarfin-wordmark)!important;width:clamp(90px,13vw,144px)!important;
+  height:auto!important;max-width:none!important;max-height:42px!important;
+  object-fit:contain;filter:brightness(1.38);
+}
+html .MuiDrawer-paper .MuiListItemIcon-root:has(img[src*="icon-transparent"]) + .MuiListItemText-root .MuiListItemText-primary {
+  display:none!important;
+}
+html .MuiDrawer-paper .MuiListItemIcon-root:has(img[src*="icon-transparent"]) {margin-inline-end:12px}
+html .MuiDrawer-paper .MuiListItemIcon-root:has(img[src*="icon-transparent"]) + .MuiListItemText-root .MuiListItemText-secondary {font-size:.72rem;opacity:.78}
+html a.MuiButton-root:has(.MuiButton-startIcon img[src*="icon-transparent"]):focus-visible {outline:2px solid #acbaff;outline-offset:2px}
+@media(max-width:600px){
+ html a.MuiButton-root .MuiButton-startIcon img[src*="icon-transparent"] {width:86px!important}
+}
+html .MuiDrawer-paper .MuiListItemButton-root.Mui-selected {
+ background:linear-gradient(115deg,{{from}}36,{{mid}}42)!important;color:#fff;
+ box-shadow:inset 3px 0 {{accent}};border-radius:12px;
+}
+html header.MuiAppBar-root .MuiIconButton-root:focus-visible {outline:2px solid {{accent}};outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ html header.MuiAppBar-root .MuiIconButton-root,html .MuiDrawer-paper .MuiListItemButton-root {transition:background-color .2s ease, box-shadow .2s ease}
+}
+/* Maarfin Web 12.4 */
+html img.logoScreenSaverImage {
+  content:var(--maarfin-wordmark) !important;
+  width:min(72vw,414px) !important;height:auto !important;
+  margin-left:max(-36vw,-207px) !important;margin-top:max(-10.44vw,-60px) !important;
+  object-fit:contain;filter:brightness(1.35);
+}
+html :is(.splashLogo,.adminDrawerLogo,.MuiAppBar-root,.skinHeader) img:is([src*="banner-dark"],[src*="banner-light"]) {
+  content:var(--maarfin-wordmark) !important;object-fit:contain;filter:brightness(1.35);
+}
+html header.MuiAppBar-root:not(:has(.osdControls)) {
+  background:linear-gradient(115deg,{{bg}}fa,{{surface}}ed) !important;
+  color:#fafaff;backdrop-filter:blur(20px);
+  border-bottom:1px solid {{accent}}38;box-shadow:0 6px 24px #0002;
+}
+html .MuiAppBar-root :is(img[src*="icon-transparent"],img[alt="Jellyfin" i],img[src*="banner-light"]) {
+  content:var(--maarfin-wordmark);object-fit:contain;filter:brightness(1.45);
+  width:clamp(98px,12vw,158px) !important;height:auto !important;max-height:42px !important;
+}
+html header.MuiAppBar-root .MuiStack-root > a[aria-current="page"] {
+  color:white !important;background:linear-gradient(115deg,{{from}}40,{{mid}}35);
+  border-radius:14px;box-shadow:inset 0 -2px {{accent}};
+}
+html header.MuiAppBar-root .MuiIconButton-root:hover {background-color:{{accent}}25}
+html #loginPage :is(.manualLoginForm,.visualLoginForm) {
+  box-sizing:border-box;padding:clamp(16px,3vw,36px);
+  border:1px solid {{accent}}45;border-radius:22px;
+  background:linear-gradient(150deg,{{surface}}ed,{{bg}}ef) !important;
+  backdrop-filter:blur(20px);box-shadow:0 24px 70px #0006;
+}
+html #loginPage .visualLoginForm {max-width:920px;margin-inline:auto}
+html #loginPage .emby-input:focus {border-color:{{accent}} !important;box-shadow:0 0 0 3px {{accent}}33}
+html #loginPage button[type="submit"] {background:var(--maarfin-brand) !important;color:{{onBrand}} !important;border-radius:12px}
+html #indexPage .cardImageContainer {border-radius:14px;overflow:hidden}
+html #indexPage .card .itemProgressBarForeground {background:var(--maarfin-brand)}
+html #indexPage .sectionTitle {font-weight:700;letter-spacing:-.02em}
+html :is(#indexPage,#loginPage,header.MuiAppBar-root) :is(button,a,.cardBox):focus-visible {
+  outline:3px solid {{accent}} !important;outline-offset:3px;
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  html #indexPage .cardImageContainer {transition:translate .2s ease,box-shadow .2s ease}
+  html #indexPage .card:hover .cardImageContainer {translate:0 -3px;box-shadow:0 10px 24px {{mid}}38}
+}
+@media(max-width:600px){
+  html header.MuiAppBar-root img[src*="icon-transparent"] {width:86px !important}
+  html #loginPage .manualLoginForm {max-width:94vw}
 }
 html .mf-web-panel {
   background:linear-gradient(145deg,{{surface}},{{bg}}) !important;border-color:{{accent}}55 !important;
