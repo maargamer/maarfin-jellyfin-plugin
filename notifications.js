@@ -37,49 +37,91 @@
     panel.remove();
     bell.setAttribute('aria-expanded', 'false');
   }
+  let feedReady = false;
+  let unreadOnly = false;
+  function saveRead() {
+    try { localStorage.setItem('mf.read:' + owner, JSON.stringify([...read].slice(-150))); } catch {}
+    toast.remove();
+    renderFeed();
+  }
   function renderFeed() {
     const unread = entries.filter(n => !read.has(n.id));
     badge.textContent = unread.length || '';
     badge.hidden = !unread.length;
-    bell.setAttribute('aria-label', 'Notifications, ' + unread.length + ' unread');
-    const heading = node('strong', 'Notifications');
-    heading.style.fontSize = '18px';
-    const mark = node('button', 'Mark all read');
-    mark.style.cssText = 'float:right;background:none;color:#c4b5fd;border:0;padding:5px;cursor:pointer';
-    mark.disabled = !unread.length;
-    mark.onclick = () => {
+    showCount(unread.length);
+    bell.setAttribute('aria-label','Notifications, ' + unread.length + ' unread');
+    const active = panel.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
+    const heading = node('strong','Notifications');
+    heading.style.fontSize = '19px';
+    const back = button('Back', () => { close(); openHub(); bell.focus(); });
+    back.style.float = 'right';
+    back.dataset.focus = 'back';
+    const filters = node('div');
+    filters.style.cssText = 'display:flex;flex-wrap:wrap;margin:15px 0 6px';
+    for (const only of [false,true]) {
+      const tab = button(only ? 'Unread (' + unread.length + ')' : 'All', () => {
+        unreadOnly = only;
+        renderFeed();
+      });
+      tab.dataset.focus = String(only);
+      tab.setAttribute('aria-pressed',String(unreadOnly === only));
+      if (unreadOnly === only) tab.style.background = '#593bb3';
+      filters.append(tab);
+    }
+    const mark = button('Mark all read', () => {
       entries.forEach(n => read.add(n.id));
-      try { localStorage.setItem('mf.read:' + owner, JSON.stringify([...read].slice(-150))); } catch {}
-      toast.remove();
-      renderFeed();
-    };
-    panel.replaceChildren(mark, heading);
-    if (error) panel.append(node('p', error));
-    if (!entries.length && !error) panel.append(node('p', 'You are all caught up.'));
-    for (const n of entries) {
-      const row = node('div');
-      row.style.cssText = 'border-top:1px solid #ffffff14;padding-top:12px;margin-top:12px;white-space:pre-wrap';
-      const label = node('strong', n.title);
-      label.style.color = read.has(n.id) ? '#a3a8c7' : '#c4b5fd';
-      row.append(label, node('div', n.body));
-      if (n.path) row.append(button('Open on Maarfin', () => visit(n.path)));
+      saveRead();
+    });
+    mark.dataset.focus = 'all';
+    mark.disabled = !unread.length;
+    mark.style.opacity = mark.disabled ? '.5' : '1';
+    filters.append(mark);
+    panel.replaceChildren(back,heading,filters);
+    if (error) panel.append(node('p',error));
+    const visible = unreadOnly ? unread : entries;
+    if (!visible.length && !error) panel.append(!last || (pending && !entries.length && !feedReady)
+      ? placeholder('Loading notifications') : node('p','You are all caught up.'));
+    for (const n of visible) {
+      const fresh = !read.has(n.id);
+      const row = node('article');
+      row.style.cssText = 'border-radius:13px;padding:12px;margin-top:8px;white-space:pre-wrap;background:' + (fresh ? '#7757de24' : '#ffffff07');
+      const label = node('strong',n.title);
+      label.style.color = fresh ? '#ddd4ff' : '#abaac0';
+      if (fresh) {
+        const dot = node('span');
+        dot.style.cssText = 'display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#ff62b1';
+        label.prepend(dot);
+      }
+      const toggle = button(fresh ? 'Mark read' : 'Mark unread', () => {
+        if (fresh) read.add(n.id); else read.delete(n.id);
+        saveRead();
+      });
+      toggle.dataset.focus = 'notice-' + n.id;
+      toggle.style.cssText = 'background:none;border:0;padding:8px 0 0;color:#cbbaff;cursor:pointer;font:600 13px system-ui';
+      row.append(label,node('div',n.body),toggle);
+      if (n.path && bridge?.website) row.append(button('Open on Maarfin', () => {
+        read.add(n.id); saveRead(); visit(n.path);
+      }));
       panel.append(row);
     }
+    if (active) (Array.from(panel.querySelectorAll('button')).find(b => b.dataset.focus === active && !b.disabled) || filters.firstChild).focus({preventScroll:true});
   }
   function openFeed() {
     if (!owner || owner !== identity()) return;
     clearHub();
     toast.remove();
+    unreadOnly = false;
     document.body.append(panel);
     bell.setAttribute('aria-expanded', 'true');
     renderFeed();
+    panel.firstChild.focus({preventScroll:true});
   }
   bell.onclick = () => panel.isConnected ? close() : openFeed();
   toast.onclick = openFeed;
   document.addEventListener('pointerdown', e => {
     if (!panel.contains(e.target) && !bell.contains(e.target)) close();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.isConnected) { close(); launcher.focus(); } });
   function memberEntries(feed) {
     const list = (feed.notices || feed.Notices || []).map(n => ({
       id: n.id || n.Id, title: 'Maintenance | ' + (n.title || n.Title), body: n.body || n.Body,
@@ -113,6 +155,8 @@
       clearRenewal();
       clearHub();
       launcher.remove();
+      profileName = ''; profileRefresh = 0; face.textContent = 'M'; showCount(0);
+      feedReady = false; error = '';
       close(); bell.remove(); toast.remove();
       panel.replaceChildren();
       badge.textContent = '';
@@ -122,6 +166,7 @@
       try { read = new Set(JSON.parse(localStorage.getItem('mf.read:' + key) || '[]')); }
       catch { read = new Set(); }
     }
+    mountHomeHero();
     mountDetails();
     if (!key && !document.hidden) loginRenewal();
     if (!key || document.hidden) return;
@@ -129,7 +174,7 @@
 
     mountBridge(header);
     mountAccountTabs();
-    mountHomeHero();
+
     if (pending || Date.now() - last < (bridge?.expired ? 10000 : 60000)) return;
     const api = window.ApiClient;
     const user = api.getCurrentUserId();
@@ -158,6 +203,7 @@
         mountAccountTabs();
         if (!has('notifications')) return;
       }
+      if (bridge && !has('notifications')) return;
       const next = personal.status === 'fulfilled' ? memberEntries(personal.value) : [];
       for (const notice of next) {
         const minutes = Math.ceil((Date.parse(notice.maintenanceAt) - Date.now()) / 60000);
@@ -175,6 +221,7 @@
       }
       const fresh = next.find(n => !read.has(n.id) && !entries.some(old => old.id === n.id));
       entries = next;
+      feedReady = true;
       renderFeed();
       if (fresh && !panel.isConnected && !document.hidden) {
         toast.textContent = fresh.title + ' | View notifications';

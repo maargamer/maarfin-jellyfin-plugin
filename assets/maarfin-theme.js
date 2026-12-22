@@ -63,7 +63,24 @@ html:not(.transparentDocument) .backgroundContainer:not(.withBackdrop):not(.back
   background-attachment:fixed !important;
 }
 html .skinHeader:not(.semiTransparent):not(.transparent):not(.osdHeader) {
-  background:{{bg}}e6 !important; backdrop-filter:blur(18px); box-shadow:0 1px 0 #ffffff12;
+  background:{{bg}}ef !important;box-shadow:0 1px 0 #ffffff21,0 8px 26px #0002;
+}
+@supports (backdrop-filter:blur(1px)) {
+  html .skinHeader:not(.semiTransparent):not(.transparent):not(.osdHeader) {
+    background:linear-gradient(115deg,{{bg}}bd,{{bg}}83 60%,#47268740),{{bg}}42 !important;
+    backdrop-filter:blur(24px) saturate(155%);
+  }
+}
+html .mf-member-badge:is(:focus-visible,:hover){outline:2px solid #c6baff;outline-offset:3px}
+html .mf-loading{display:grid;gap:7px;padding:8px 0}
+html .mf-loading>div{height:10px;border-radius:8px;background:#ffffff1a}
+html strong>.mf-loading>div:not(:first-child){display:none}
+@keyframes mfShine{from{background-position:160% 0}to{background-position:-80% 0}}
+@media(prefers-reduced-motion:no-preference) {
+  html .mf-loading>div,html .cardImageContainer.lazy:not(.lazy-loaded):not([style*="background-image"]){
+    background-image:linear-gradient(105deg,#ffffff06 30%,#ffffff21 50%,#ffffff06 70%);
+    background-size:240% 100%;animation:mfShine 1.6s linear infinite;
+  }
 }
 html .skinHeader:not(.semiTransparent):not(.transparent):not(.osdHeader)::after {
   content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--maarfin-brand);opacity:.55;pointer-events:none;
@@ -115,12 +132,20 @@ html .emby-scrollbuttons-button {
 }
 html .emby-scrollbuttons-button:hover {color:{{accent}} !important;border-color:{{accent}}66 !important}
 html .emby-scrollbuttons-button {
-  width:2.1em;height:2.1em;padding:0 !important;margin-inline:.2em !important;
+  box-sizing:border-box;width:2em;height:2em;padding:0 !important;margin:0 !important;
   display:inline-flex !important;align-items:center;justify-content:center;
 }
 html .emby-scrollbuttons-button>.material-icons {font-size:1.2em;min-width:0;min-height:0}
-html #indexPage .emby-scrollbuttons {padding-top:1.15em;min-width:0}
-html,html body,html .skinBody {background-color:{{bg}} !important}
+html .emby-scrollbuttons {gap:.5em;min-width:0}
+html #indexPage .emby-scrollbuttons {padding-top:.55em}
+html .emby-scrollbuttons + .emby-scroller {padding-top:.65em}
+html .emby-scroller-container:has(> .emby-scrollbuttons) > .sectionTitleContainer {
+  box-sizing:border-box;min-height:3em;padding-inline-end:6em;
+}
+/* Jellyfin draws video behind the web UI in transparent mode. */
+html.transparentDocument,html.transparentDocument body,html.transparentDocument :is(.skinBody,.backgroundContainer,#videoOsdPage) {
+  background:transparent !important;
+}
 html .headerTabs .emby-tabs-slider {gap:.35em;padding:.3em 0}
 html .headerTabs .emby-tab-button {
   border:0 !important;border-radius:999px !important;padding:.55em 1.15em !important;background:transparent !important;
@@ -152,7 +177,7 @@ html header.MuiAppBar-root .MuiStack-root > a[aria-current="page"] {
   background:{{mid}}33 !important;color:#fff !important;border-radius:999px;box-shadow:inset 0 0 0 1px {{accent}}55;
 }
 html .itemProgressBarForeground, html .button-submit, html .btnPlay.raised,
-html .mdl-slider-background-lower, html .countIndicator, html .playedIndicator {
+html .countIndicator, html .playedIndicator {
   background:{{brand}} !important;color:{{onBrand}} !important;
 }
 html .button-submit, html .btnPlay.raised {border-radius:12px !important;font-weight:700;border:0 !important;box-shadow:0 10px 26px -12px {{mid}}}
@@ -160,6 +185,16 @@ html .button-submit:hover, html .btnPlay.raised:hover {filter:brightness(1.12)}
 html .emby-checkbox:checked ~ .checkboxOutline {background:{{mid}} !important;border-color:{{mid}} !important}
 html .mdl-slider::-webkit-slider-thumb {background:{{accent}} !important}
 html .mdl-slider::-moz-range-thumb {background:{{accent}} !important}
+/* Video player: one solid colour on the seek and volume bars, no gradient. */
+html .mdl-slider-background-lower {background:{{accent}} !important}
+html .skinHeader.osdHeader,html .videoOsdBottom,html .videoOsd-appBar {
+  background:transparent !important;box-shadow:none !important;backdrop-filter:none !important;
+  text-shadow:0 1px 4px #000;
+}
+html .osdHeader .headerTop,html .videoOsdBottom .osdControls {
+  padding-inline:max(1em,env(safe-area-inset-left)) max(1em,env(safe-area-inset-right));
+}
+html :is(.osdHeader,.videoOsdBottom) :is(.material-icons,svg) {filter:drop-shadow(0 1px 2px #000a)}
 html :is(.emby-input,.emby-select-withcolor,.emby-textarea):focus {border-color:{{accent}} !important;box-shadow:0 0 0 3px {{accent}}33}
 html #loginPage .readOnlyContent, html #loginPage .manualLoginForm {
   background:{{surface}}ea;border-radius:20px;padding:1.4em;box-sizing:border-box;color:#f3f6ff;
@@ -417,7 +452,61 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
   const launcher = node('button');
   launcher.className = 'mf-member-badge';
   launcher.setAttribute('aria-label', 'Maarfin member menu');
-  launcher.style.cssText = 'background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border:0;border-radius:20px;cursor:pointer;font:bold 14px "Plus Jakarta Sans",system-ui;box-shadow:0 6px 18px -6px #7c3aed;padding:7px 10px';
+  launcher.type = 'button';
+  launcher.setAttribute('aria-expanded','false');
+  launcher.style.cssText = 'position:relative;display:grid;place-items:center;flex:none;width:38px;height:38px;margin:0 7px;padding:2px;border:0;border-radius:50%;background:linear-gradient(130deg,#448aff,#9952ff,#f045ac);color:white;cursor:pointer';
+  const face = node('span','M');
+  face.style.cssText = 'display:grid;place-items:center;background:#292345;border-radius:50%;width:100%;height:100%;overflow:hidden;font:bold 13px system-ui';
+  const counter = node('span');
+  counter.hidden = true;
+  counter.style.cssText = 'position:absolute;top:-5px;right:-6px;background:#dc2779;border:2px solid #13122c;border-radius:16px;min-width:17px;padding:0 2px;color:white;font:700 11px/17px system-ui';
+  launcher.append(face,counter);
+  let profileName = '', profileRefresh = 0;
+  function showCount(count) {
+    counter.hidden = !count;
+    counter.textContent = count > 99 ? '99+' : String(count);
+    launcher.setAttribute('aria-label',(profileName || 'Maarfin') + ' profile menu' + (count ? ', ' + count + ' unread notifications' : ''));
+  }
+  async function loadProfile() {
+    if (Date.now() < profileRefresh) return;
+    profileRefresh = Date.now() + 300000;
+    const api = window.ApiClient, key = owner, id = api.getCurrentUserId();
+    try {
+      const user = await api.getJSON(api.getUrl('Users/' + id));
+      if (key !== identity() || key !== owner) return;
+      profileName = field(user,'Name') || 'Maarfin';
+      const initials = profileName.trim().split(/\s+/).slice(0,2).map(part => Array.from(part)[0]).join('').toUpperCase();
+      face.textContent = initials || 'M';
+      showCount(Number(badge.textContent) || 0);
+      const tag = field(user,'PrimaryImageTag');
+      if (!tag) return;
+      const photo = node('img');
+      photo.alt = '';
+      photo.style.cssText = 'width:100%;height:100%;object-fit:cover';
+      photo.onload = () => {
+        if (key === owner && key === identity()) face.replaceChildren(photo);
+      };
+      photo.src = api.getUrl('Users/' + id + '/Images/Primary',{tag,maxWidth:96,quality:90});
+    } catch { if (owner === key) profileRefresh = Date.now() + 60000; }
+  }
+  function placeholder(label) {
+    const loading = node('div');
+    loading.setAttribute('role','status');
+    loading.setAttribute('aria-label',label);
+    loading.className = 'mf-loading';
+    for (const width of ['85%','64%','75%']) {
+      const line = node('div');
+      line.style.width = width;
+      loading.append(line);
+    }
+    return loading;
+  }
+  document.addEventListener('viewshow', event => {
+    const page = event.target;
+    if (!brandingEnabled || !page.matches?.('.libraryPage, #indexPage, #itemDetailPage') ||
+        !page.animate || !heroMotion()) return;
+    page.animate([{opacity:0.55},{opacity:1}],{duration:240,easing:'ease-out'});
+  });
   const hub = node('section');
   hub.className = 'mf-web-panel';
   hub.style.cssText = panel.style.cssText;
@@ -520,11 +609,12 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     launcher.setAttribute('aria-expanded', 'true');
     document.body.append(hub);
     renderHub();
+    hub.querySelector('button')?.focus({preventScroll:true});
   }
   function renderHub() {
     revision++;
     clearTimeout(typing);
-    const heading = node('strong', 'Maarfin');
+    const heading = node('strong', profileName || 'My profile');
     heading.style.fontSize = '19px';
     const exit = button('Close', clearHub);
     exit.style.float = 'right';
@@ -659,7 +749,8 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     const tile = label => {
       const box = node('div');
       box.style.cssText = 'padding:12px;border:1px solid #ffffff1f;border-radius:12px;background:linear-gradient(160deg,#ffffff0d,#ffffff05)';
-      const value = node('strong', '...');
+      const value = node('strong');
+      value.append(placeholder(label));
       value.style.cssText = 'display:block;color:#c4b5fd;overflow-wrap:anywhere;font-size:24px;line-height:1.2';
       const name = node('span', label);
       name.style.cssText = 'color:' + muted + ';font-size:12px';
@@ -930,7 +1021,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       const heading = node('h2', 'My account');
       heading.style.margin = '0 0 4px';
       target.append(heading);
-      if (!ready) target.append(node('p', 'Loading your Maarfin account...'));
+      if (!ready) target.append(placeholder('Loading your Maarfin account'));
       else if (!has('portal')) target.append(node('p', 'Account details are not available on this server.'));
       else {
         accountView(target);
@@ -970,6 +1061,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       const key = owner;
       const valid = () => run === revision && key === identity() && hub.isConnected;
       try {
+        feedback.replaceChildren(placeholder('Searching your library'));
         const ids = await callBridge('Member/search', q).catch(() => []);
         if (!valid()) return;
         const params = { UserId: api.getCurrentUserId(), Recursive: true, Limit: 12, IncludeItemTypes: 'Movie,Series,Episode' };
@@ -1022,7 +1114,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     }
   }
   launcher.onclick = openHub;
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') clearHub(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && hub.isConnected) { clearHub(); launcher.focus(); } });
   document.addEventListener('pointerdown', e => {
     if (!hub.contains(e.target) && !launcher.contains(e.target)) clearHub();
   });
@@ -1030,61 +1122,62 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     if (bridge) setMaarfinBrand(has('branding'));
     if (!header) return;
     if (!bridge || has('notifications') || has('portal') || has('search') || has('requests')) {
-      launcher.textContent = has('portal') && bridge.plan ? bridge.plan.replaceAll('_', ' ') : 'M';
+      loadProfile();
       if (launcher.parentNode !== header) header.prepend(launcher);
     } else { launcher.remove(); clearHub(); }
-    if (bridge && !has('notifications')) { bell.remove(); close(); toast.remove(); }
+    if (bridge && !has('notifications')) { bell.remove(); close(); toast.remove(); showCount(0); badge.textContent = ''; }
   }
   // Home spotlight: a rotating banner of recently added movies and series above the home rows.
   const heroStyle = node('style');
   heroStyle.id = 'maarfin-hero-style';
   heroStyle.textContent = `
-.mf-hero{position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;height:540px;margin:0 0 1.4em;background:#070719;color:white;border-bottom:1px solid #ffffff12;font-family:"Plus Jakarta Sans",system-ui}
+.mf-hero{position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;height:380px;margin:0 0 12px;background:#070719;color:white;border-bottom:1px solid #ffffff12;font-family:"Plus Jakarta Sans",system-ui}
 .mf-hero-slide,.mf-hero::before{position:absolute;inset:0;z-index:-2}
 .mf-hero-slide{background:center 45%/cover no-repeat;opacity:0;transition:opacity .8s ease}
 .mf-hero-slide.is-active{opacity:1}
 .mf-hero::before{content:"";z-index:-1;background:linear-gradient(90deg,#070719 0%,#070719ea 20%,#0707198a 43%,transparent 73%),linear-gradient(0deg,#070719 0%,#07071980 27%,transparent 60%)}
-.mf-hero-body{position:absolute;left:3.25%;bottom:48px;width:min(760px,68%);max-height:calc(100% - 66px);overflow:auto;scrollbar-width:thin}
-.mf-hero-kicker{display:flex;align-items:center;gap:11px;font-size:15px;line-height:20px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#c4b5fd}
-.mf-hero-kicker:before{content:"";width:30px;height:4px;border-radius:4px;background:linear-gradient(105deg,#2558fc,#793bf0,#ed419b)}
-.mf-hero-brand{height:205px;display:flex;align-items:center}
-.mf-hero-logo{width:min(450px,96%);height:160px;object-fit:contain;object-position:left center;filter:drop-shadow(0 4px 10px #0005)}
-.mf-hero-title{font:900 clamp(40px,4.7vw,80px)/1.04 system-ui;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+.mf-hero-body{position:absolute;left:3.25%;bottom:32px;width:min(590px,62%);max-height:calc(100% - 50px);overflow:auto;scrollbar-width:thin}
+.mf-hero-kicker{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#c4b5fd}
+.mf-hero-kicker:before{content:"";width:22px;height:3px;border-radius:4px;background:linear-gradient(105deg,#2558fc,#793bf0,#ed419b)}
+.mf-hero-brand{display:flex;align-items:center;margin:15px 0}
+.mf-hero-logo{width:auto;height:auto;max-width:min(310px,95%);max-height:94px;object-fit:contain;object-position:left center;filter:drop-shadow(0 4px 10px #0005)}
+.mf-hero-title{font:850 clamp(28px,3.5vw,46px)/1.04 system-ui;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
 .mf-hero-title,.mf-hero-overview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.mf-hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;font-size:18px;color:#d4d6e7}
+.mf-hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 11px;font-size:14px;color:#d4d6e7}
 .mf-hero-meta b{padding:2px 9px;border:1px solid #ffffff57;border-radius:6px;font-size:.88em}
 .mf-hero-meta .mf-star{color:#ffc300}
-.mf-hero-overview{font-size:20px;line-height:1.55;min-height:3.1em;color:#e2e3ef;margin:16px 0 27px;text-shadow:0 2px 6px #0008}
-.mf-hero-actions{display:flex;gap:13px;flex-wrap:wrap;padding:3px 3px 5px}
-.mf-hero-actions .mf-action{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 29px;height:61px;font:800 19px system-ui;color:white;text-decoration:none;background:#ffffff20;border:1px solid #ffffff38;border-radius:17px;cursor:pointer}
+.mf-hero-overview{font-size:16px;line-height:1.45;color:#e2e3ef;margin:10px 0 0;text-shadow:0 2px 6px #0008}
+.mf-hero-actions{display:grid;grid-template-columns:max-content max-content;justify-content:start;align-items:center;gap:10px;margin-top:18px}
+
+.mf-hero-actions .mf-action{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0 19px;height:44px;font:700 15px system-ui;color:white;text-decoration:none;background:#ffffff20;border:1px solid #ffffff38;border-radius:12px;cursor:pointer}
 .mf-hero-actions .mf-hero-play{background:linear-gradient(115deg,#245ef0,#743def 52%,#ed469b);border:none}
-.mf-hero-play:before{content:"";border-left:14px solid white;border-block:9px solid transparent}
+.mf-hero-play:before{content:"";border-left:10px solid white;border-block:6px solid transparent}
 .mf-hero-tools,.mf-hero-dots{display:flex;align-items:center}
-.mf-hero-tools{position:absolute;right:2.3%;bottom:36px}
+.mf-hero-tools{position:absolute;right:3%;bottom:30px}
 .mf-hero-tools button{cursor:pointer;display:grid;place-items:center;border:0;background:transparent;color:white;padding:0 6px;height:40px;min-width:25px}
-.mf-hero-dots button:after{content:"";width:13px;height:13px;background:#ffffff61;border-radius:20px;transition:width .25s}
-.mf-hero-dots button[aria-current=true]:after{width:38px;background:linear-gradient(110deg,#2659fe,#ec409b)}
+.mf-hero-dots button:after{content:"";width:9px;height:9px;background:#ffffff61;border-radius:20px;transition:width .25s}
+.mf-hero-dots button[aria-current=true]:after{width:26px;background:linear-gradient(110deg,#2659fe,#ec409b)}
 .mf-hero-tools>button{opacity:0}
 .mf-hero-tools:is(:hover,:focus-within)>button,.mf-hero-tools>button[aria-pressed=true]{opacity:1}
 .mf-hero :is(button,a):focus-visible{outline:2px solid white;outline-offset:-2px}
 .mf-hero :is(button,a):hover{filter:brightness(1.25)}
 @media(max-width:900px){
-.mf-hero-body{width:92%;bottom:67px;max-height:calc(100% - 85px);left:4%}
-.mf-hero-tools{bottom:12px}
-.mf-hero-brand{height:165px}
-.mf-hero-meta{font-size:15px;gap:6px 10px}
-.mf-hero-overview{font-size:17px}
+.mf-hero-body{width:min(92%,560px);bottom:54px;max-height:calc(100% - 66px);left:4%}
+.mf-hero-tools{bottom:5px}
+.mf-hero-brand{margin:12px 0}
+.mf-hero-meta{font-size:14px;gap:5px 9px}
+.mf-hero-overview{font-size:15px}
 .mf-hero::before{background:linear-gradient(90deg,#070719bb,transparent),linear-gradient(0deg,#070719 0%,#070719ac 48%,transparent)}
 }
 @media(max-width:620px){
-.mf-hero{height:500px}
-.mf-hero-brand{height:133px}
-.mf-hero-logo{width:78%;height:110px}
+.mf-hero{height:350px}
+.mf-hero-brand{margin:10px 0}
+.mf-hero-logo{max-width:72%;max-height:72px}
 .mf-hero-kicker{font-size:12px}
-.mf-hero-overview{font-size:15px;margin:12px 0 16px}
+.mf-hero-overview{font-size:14px;margin:8px 0 0}
 .mf-hero-meta{font-size:13px}
-.mf-hero-actions{gap:8px}
-.mf-hero-actions .mf-action{height:48px;font-size:15px;padding:0 12px;border-radius:13px}
+.mf-hero-actions{gap:8px;margin-top:14px}
+.mf-hero-actions .mf-action{height:44px;font-size:14px;padding:0 12px;border-radius:10px}
 .mf-hero-tools{right:50%;transform:translateX(50%)}
 }
 @media(hover:none){.mf-hero-tools>button{opacity:1}}
@@ -1094,22 +1187,41 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
   let heroItems = null, heroOwner = '', heroLoaded = 0, heroLoading = false, heroTimer = 0;
   const heroMotion = () => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function onHome() {
-    const hash = location.hash || '#/home';
-    return /^#\/home(\.html)?(\?|$)/.test(hash) && !/[?&]tab=[1-9]/.test(hash);
+    const [path] = location.hash.slice(1).split('?');
+    return /^(?:\/?(?:home|index)(?:\.html)?\/?)?$/i.test(path) || path === '/';
+  }
+  function heroArt(item) {
+    const tags = field(item,'ImageTags');
+    const backdrop = field(item,'BackdropImageTags')?.[0];
+    if (backdrop) return ['Backdrop/0',backdrop];
+    for (const kind of ['Thumb','Primary']) {
+      const tag = field(tags,kind);
+      if (tag) return [kind,tag];
+    }
+    return [];
   }
   async function loadHero() {
     const api = window.ApiClient;
     const key = owner;
     heroLoading = true;
     try {
-      const result = await api.getJSON(api.getUrl('Items', { UserId: api.getCurrentUserId(), Recursive: true,
-        IncludeItemTypes: 'Movie,Series', SortBy: 'DateCreated', SortOrder: 'Descending', ImageTypes: 'Backdrop',
-        Limit: 8, EnableUserData: true, Fields: 'Overview,Genres', EnableImageTypes: 'Backdrop,Logo', EnableTotalRecordCount: false }));
+      const params = {UserId:api.getCurrentUserId(), Recursive:true, IncludeItemTypes:'Movie,Series', Limit:36};
+      const fetchItems = async query => {
+        const result = await api.getJSON(api.getUrl('Items',query));
+        return (result?.Items || result?.items || []).filter(item => field(item,'Id') && field(item,'Name'));
+      };
+      let rows = await fetchItems({...params,SortBy:'DateCreated',SortOrder:'Descending',
+        EnableUserData:true,Fields:'Overview,Genres',EnableImages:true,ImageTypeLimit:1}).catch(() => []);
       if (key !== identity()) return;
-      heroItems = (result.Items || result.items || []).filter(item => (field(item, 'BackdropImageTags') || []).length).slice(0, 6);
-      heroOwner = key;
-      heroLoaded = Date.now();
-    } catch { heroItems = heroItems || []; heroLoaded = Date.now(); }
+      if (!rows.length) rows = await fetchItems(params);
+      if (key !== identity() || key !== heroOwner) return;
+      if (rows.length) {
+        const rank = item => ({'Backdrop/0':0, Thumb:1, Primary:2}[heroArt(item)[0]] ?? 3);
+        heroItems = rows.sort((a,b) => rank(a)-rank(b)).slice(0,6);
+        heroLoaded = Date.now();
+        document.querySelector('.mf-hero')?.remove();
+      }
+    } catch { console.warn('Maarfin spotlight unavailable. Retrying shortly.'); }
     finally { heroLoading = false; }
   }
   function heroMeta(item) {
@@ -1141,8 +1253,8 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     const slides = items.map(item => {
       const slide = node('div');
       slide.className = 'mf-hero-slide';
-      const tag = field(item, 'BackdropImageTags')[0];
-      slide.style.backgroundImage = 'url("' + api.getUrl('Items/' + field(item, 'Id') + '/Images/Backdrop/0', { tag, maxWidth: 1920, quality: 85 }) + '")';
+      const [kind,tag] = heroArt(item);
+      if (tag) slide.style.backgroundImage = 'url("' + api.getUrl('Items/' + field(item, 'Id') + '/Images/' + kind, { tag, maxWidth: 1920, quality: 85 }) + '")';
       hero.append(slide);
       return slide;
     });
@@ -1183,26 +1295,72 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       body.append(p);
       const actions = node('div');
       actions.className = 'mf-hero-actions';
-      // Jellyfin delegates play and resume commands through its items container.
-      const native = document.createElement('div', { is: 'emby-itemscontainer' });
-      native.setAttribute('is', 'emby-itemscontainer');
       const play = node('button', 'Watch now');
       play.type = 'button';
-      play.className = 'mf-action mf-hero-play itemAction';
-      Object.assign(play.dataset, {
-        action: 'play', id: field(item, 'Id'), serverid: field(item, 'ServerId') || api.serverId?.() || '',
-        type: field(item, 'Type'), isfolder: String(field(item, 'Type') === 'Series'),
-        mediatype: field(item, 'MediaType') || 'Video',
-        positionticks: String(field(field(item, 'UserData') || {}, 'PlaybackPositionTicks') || 0)
-      });
-      play.onclick = () => {
-        if (typeof native.refreshItems !== 'function') location.hash = details;
+      play.className = 'mf-action mf-hero-play';
+      play.onclick = async () => {
+        if (play.disabled) return;
+        const key = identity();
+        if (!key || key !== heroOwner) return;
+        play.disabled = true;
+        play.setAttribute('aria-busy','true');
+        try {
+          let target = item;
+          if (field(item,'Type') === 'Series') {
+            const id = field(item,'Id');
+            const query = {UserId:api.getCurrentUserId(),Limit:1,EnableUserData:true};
+            const first = async (path,params) => {
+              const result = await api.getJSON(api.getUrl(path,params));
+              return field(result,'Items')?.[0];
+            };
+            play.textContent = 'Loading...';
+            target = await first('Shows/NextUp',{...query,SeriesId:id,EnableResumable:true}).catch(() => null);
+            if (!target && play.isConnected && key === identity()) {
+              target = await first('Shows/' + encodeURIComponent(id) + '/Episodes',query);
+            }
+          }
+          if (!play.isConnected || key !== identity() || !onHome()) return;
+          if (!field(target,'Id')) throw Error('No playable episode');
+          // Jellyfin cancels a handled itemAction click. Only delegate again if it was ignored.
+          const command = node('button');
+          command.type = 'button';
+          command.hidden = true;
+          command.className = 'itemAction';
+          Object.assign(command.dataset, {
+            action:'play', id:field(target,'Id'), serverid:field(target,'ServerId') || api.serverId?.() || '',
+            type:field(target,'Type') || 'Episode', isfolder:'false', mediatype:'Video',
+            positionticks:String(field(field(target,'UserData'),'PlaybackPositionTicks') || 0)
+          });
+          const dispatch = host => {
+            host.append(command);
+            try {
+              return !command.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+            } finally { command.remove(); }
+          };
+          const host = container.querySelector('[is="emby-itemscontainer"]');
+          if (host && dispatch(host)) return;
+          // Home pages without a native shelf still need Jellyfin's delegated click handler.
+          const holder = node('div');
+          holder.hidden = true;
+          holder.innerHTML = '<div is="emby-itemscontainer" class="itemsContainer"></div>';
+          actions.append(holder);
+          try {
+            await new Promise(resolve => setTimeout(resolve,0));
+            if (!play.isConnected || key !== identity() || !onHome()) return;
+            if (!dispatch(holder.firstElementChild)) location.hash = details;
+          } finally { holder.remove(); }
+        } catch {
+          if (play.isConnected && key === identity() && onHome()) location.hash = details;
+        } finally {
+          play.disabled = false;
+          play.removeAttribute('aria-busy');
+          play.textContent = 'Watch now';
+        }
       };
-      native.append(play);
       const more = node('a', 'More info');
       more.className = 'mf-action';
       more.href = details;
-      actions.append(native, more);
+      actions.append(play, more);
       body.append(actions);
       body.scrollTop = 0;
     };
@@ -1263,28 +1421,41 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       clearInterval(heroTimer);
       if (!stopped && items.length > 1 && heroMotion()) heroTimer = setInterval(() => {
         if (!hero.isConnected) return clearInterval(heroTimer);
-        if (!hero.matches(':hover') && !hero.contains(document.activeElement) && !document.hidden && heroMotion()) show(index + 1);
+        if (!hero.querySelector('.mf-hero-play:disabled') && !hero.matches(':hover') && !hero.contains(document.activeElement) && !document.hidden && heroMotion()) show(index + 1);
       }, 8000);
     };
     show(0);
     restart();
     container.prepend(hero);
   }
+  let heroRetry = 0;
   function mountHomeHero() {
-    const homeTab = document.querySelector('#indexPage #homeTab');
     const existing = document.querySelector('.mf-hero');
-    const wanted = brandingEnabled && homeTab && onHome() && owner && owner === identity();
-    if (!wanted) { existing?.remove(); clearInterval(heroTimer); return; }
+    if (heroOwner !== owner) {
+      heroOwner = owner;
+      heroPaused = false;
+      heroItems = null;
+      heroRetry = 0;
+      existing?.remove();
+      clearInterval(heroTimer);
+    }
+    const homeTab = Array.from(document.querySelectorAll('#homeTab, .homePage .pageTabContent[data-index="0"]'))
+      .find(el => el.getClientRects().length && !el.closest('.hide,[hidden]'));
+    if (!brandingEnabled || !homeTab || !onHome() || !owner || owner !== identity()) {
+      existing?.remove();
+      clearInterval(heroTimer);
+      return;
+    }
     if (!heroStyle.isConnected) document.head.append(heroStyle);
-    if (heroOwner !== owner) { heroPaused=false; existing?.remove(); heroItems = null; heroOwner = ''; }
-    if ((!heroItems || Date.now() - heroLoaded > 10 * 60000) && !heroLoading) {
-      loadHero().then(() => { document.querySelector('.mf-hero')?.remove(); mountHomeHero(); });
-      if (!heroItems) return;
+    if (!heroLoading && Date.now() >= heroRetry && (!heroItems || Date.now()-heroLoaded > 600000)) {
+      heroRetry = Date.now()+30000;
+      loadHero().then(mountHomeHero);
     }
     if (!heroItems?.length || homeTab.querySelector('.mf-hero')) return;
     existing?.remove();
     renderHero(homeTab);
   }
+  document.addEventListener('viewshow', () => requestAnimationFrame(mountHomeHero));
 
   // Enhance the active Jellyfin details view without replacing native controls.
   const detailStyle = node('style');
@@ -1425,49 +1596,91 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     panel.remove();
     bell.setAttribute('aria-expanded', 'false');
   }
+  let feedReady = false;
+  let unreadOnly = false;
+  function saveRead() {
+    try { localStorage.setItem('mf.read:' + owner, JSON.stringify([...read].slice(-150))); } catch {}
+    toast.remove();
+    renderFeed();
+  }
   function renderFeed() {
     const unread = entries.filter(n => !read.has(n.id));
     badge.textContent = unread.length || '';
     badge.hidden = !unread.length;
-    bell.setAttribute('aria-label', 'Notifications, ' + unread.length + ' unread');
-    const heading = node('strong', 'Notifications');
-    heading.style.fontSize = '18px';
-    const mark = node('button', 'Mark all read');
-    mark.style.cssText = 'float:right;background:none;color:#c4b5fd;border:0;padding:5px;cursor:pointer';
-    mark.disabled = !unread.length;
-    mark.onclick = () => {
+    showCount(unread.length);
+    bell.setAttribute('aria-label','Notifications, ' + unread.length + ' unread');
+    const active = panel.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
+    const heading = node('strong','Notifications');
+    heading.style.fontSize = '19px';
+    const back = button('Back', () => { close(); openHub(); bell.focus(); });
+    back.style.float = 'right';
+    back.dataset.focus = 'back';
+    const filters = node('div');
+    filters.style.cssText = 'display:flex;flex-wrap:wrap;margin:15px 0 6px';
+    for (const only of [false,true]) {
+      const tab = button(only ? 'Unread (' + unread.length + ')' : 'All', () => {
+        unreadOnly = only;
+        renderFeed();
+      });
+      tab.dataset.focus = String(only);
+      tab.setAttribute('aria-pressed',String(unreadOnly === only));
+      if (unreadOnly === only) tab.style.background = '#593bb3';
+      filters.append(tab);
+    }
+    const mark = button('Mark all read', () => {
       entries.forEach(n => read.add(n.id));
-      try { localStorage.setItem('mf.read:' + owner, JSON.stringify([...read].slice(-150))); } catch {}
-      toast.remove();
-      renderFeed();
-    };
-    panel.replaceChildren(mark, heading);
-    if (error) panel.append(node('p', error));
-    if (!entries.length && !error) panel.append(node('p', 'You are all caught up.'));
-    for (const n of entries) {
-      const row = node('div');
-      row.style.cssText = 'border-top:1px solid #ffffff14;padding-top:12px;margin-top:12px;white-space:pre-wrap';
-      const label = node('strong', n.title);
-      label.style.color = read.has(n.id) ? '#a3a8c7' : '#c4b5fd';
-      row.append(label, node('div', n.body));
-      if (n.path) row.append(button('Open on Maarfin', () => visit(n.path)));
+      saveRead();
+    });
+    mark.dataset.focus = 'all';
+    mark.disabled = !unread.length;
+    mark.style.opacity = mark.disabled ? '.5' : '1';
+    filters.append(mark);
+    panel.replaceChildren(back,heading,filters);
+    if (error) panel.append(node('p',error));
+    const visible = unreadOnly ? unread : entries;
+    if (!visible.length && !error) panel.append(!last || (pending && !entries.length && !feedReady)
+      ? placeholder('Loading notifications') : node('p','You are all caught up.'));
+    for (const n of visible) {
+      const fresh = !read.has(n.id);
+      const row = node('article');
+      row.style.cssText = 'border-radius:13px;padding:12px;margin-top:8px;white-space:pre-wrap;background:' + (fresh ? '#7757de24' : '#ffffff07');
+      const label = node('strong',n.title);
+      label.style.color = fresh ? '#ddd4ff' : '#abaac0';
+      if (fresh) {
+        const dot = node('span');
+        dot.style.cssText = 'display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#ff62b1';
+        label.prepend(dot);
+      }
+      const toggle = button(fresh ? 'Mark read' : 'Mark unread', () => {
+        if (fresh) read.add(n.id); else read.delete(n.id);
+        saveRead();
+      });
+      toggle.dataset.focus = 'notice-' + n.id;
+      toggle.style.cssText = 'background:none;border:0;padding:8px 0 0;color:#cbbaff;cursor:pointer;font:600 13px system-ui';
+      row.append(label,node('div',n.body),toggle);
+      if (n.path && bridge?.website) row.append(button('Open on Maarfin', () => {
+        read.add(n.id); saveRead(); visit(n.path);
+      }));
       panel.append(row);
     }
+    if (active) (Array.from(panel.querySelectorAll('button')).find(b => b.dataset.focus === active && !b.disabled) || filters.firstChild).focus({preventScroll:true});
   }
   function openFeed() {
     if (!owner || owner !== identity()) return;
     clearHub();
     toast.remove();
+    unreadOnly = false;
     document.body.append(panel);
     bell.setAttribute('aria-expanded', 'true');
     renderFeed();
+    panel.firstChild.focus({preventScroll:true});
   }
   bell.onclick = () => panel.isConnected ? close() : openFeed();
   toast.onclick = openFeed;
   document.addEventListener('pointerdown', e => {
     if (!panel.contains(e.target) && !bell.contains(e.target)) close();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.isConnected) { close(); launcher.focus(); } });
   function memberEntries(feed) {
     const list = (feed.notices || feed.Notices || []).map(n => ({
       id: n.id || n.Id, title: 'Maintenance | ' + (n.title || n.Title), body: n.body || n.Body,
@@ -1501,6 +1714,8 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       clearRenewal();
       clearHub();
       launcher.remove();
+      profileName = ''; profileRefresh = 0; face.textContent = 'M'; showCount(0);
+      feedReady = false; error = '';
       close(); bell.remove(); toast.remove();
       panel.replaceChildren();
       badge.textContent = '';
@@ -1510,6 +1725,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       try { read = new Set(JSON.parse(localStorage.getItem('mf.read:' + key) || '[]')); }
       catch { read = new Set(); }
     }
+    mountHomeHero();
     mountDetails();
     if (!key && !document.hidden) loginRenewal();
     if (!key || document.hidden) return;
@@ -1517,7 +1733,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
 
     mountBridge(header);
     mountAccountTabs();
-    mountHomeHero();
+
     if (pending || Date.now() - last < (bridge?.expired ? 10000 : 60000)) return;
     const api = window.ApiClient;
     const user = api.getCurrentUserId();
@@ -1546,6 +1762,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
         mountAccountTabs();
         if (!has('notifications')) return;
       }
+      if (bridge && !has('notifications')) return;
       const next = personal.status === 'fulfilled' ? memberEntries(personal.value) : [];
       for (const notice of next) {
         const minutes = Math.ceil((Date.parse(notice.maintenanceAt) - Date.now()) / 60000);
@@ -1563,6 +1780,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       }
       const fresh = next.find(n => !read.has(n.id) && !entries.some(old => old.id === n.id));
       entries = next;
+      feedReady = true;
       renderFeed();
       if (fresh && !panel.isConnected && !document.hidden) {
         toast.textContent = fresh.title + ' | View notifications';

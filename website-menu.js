@@ -29,7 +29,61 @@
   const launcher = node('button');
   launcher.className = 'mf-member-badge';
   launcher.setAttribute('aria-label', 'Maarfin member menu');
-  launcher.style.cssText = 'background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border:0;border-radius:20px;cursor:pointer;font:bold 14px "Plus Jakarta Sans",system-ui;box-shadow:0 6px 18px -6px #7c3aed;padding:7px 10px';
+  launcher.type = 'button';
+  launcher.setAttribute('aria-expanded','false');
+  launcher.style.cssText = 'position:relative;display:grid;place-items:center;flex:none;width:38px;height:38px;margin:0 7px;padding:2px;border:0;border-radius:50%;background:linear-gradient(130deg,#448aff,#9952ff,#f045ac);color:white;cursor:pointer';
+  const face = node('span','M');
+  face.style.cssText = 'display:grid;place-items:center;background:#292345;border-radius:50%;width:100%;height:100%;overflow:hidden;font:bold 13px system-ui';
+  const counter = node('span');
+  counter.hidden = true;
+  counter.style.cssText = 'position:absolute;top:-5px;right:-6px;background:#dc2779;border:2px solid #13122c;border-radius:16px;min-width:17px;padding:0 2px;color:white;font:700 11px/17px system-ui';
+  launcher.append(face,counter);
+  let profileName = '', profileRefresh = 0;
+  function showCount(count) {
+    counter.hidden = !count;
+    counter.textContent = count > 99 ? '99+' : String(count);
+    launcher.setAttribute('aria-label',(profileName || 'Maarfin') + ' profile menu' + (count ? ', ' + count + ' unread notifications' : ''));
+  }
+  async function loadProfile() {
+    if (Date.now() < profileRefresh) return;
+    profileRefresh = Date.now() + 300000;
+    const api = window.ApiClient, key = owner, id = api.getCurrentUserId();
+    try {
+      const user = await api.getJSON(api.getUrl('Users/' + id));
+      if (key !== identity() || key !== owner) return;
+      profileName = field(user,'Name') || 'Maarfin';
+      const initials = profileName.trim().split(/\s+/).slice(0,2).map(part => Array.from(part)[0]).join('').toUpperCase();
+      face.textContent = initials || 'M';
+      showCount(Number(badge.textContent) || 0);
+      const tag = field(user,'PrimaryImageTag');
+      if (!tag) return;
+      const photo = node('img');
+      photo.alt = '';
+      photo.style.cssText = 'width:100%;height:100%;object-fit:cover';
+      photo.onload = () => {
+        if (key === owner && key === identity()) face.replaceChildren(photo);
+      };
+      photo.src = api.getUrl('Users/' + id + '/Images/Primary',{tag,maxWidth:96,quality:90});
+    } catch { if (owner === key) profileRefresh = Date.now() + 60000; }
+  }
+  function placeholder(label) {
+    const loading = node('div');
+    loading.setAttribute('role','status');
+    loading.setAttribute('aria-label',label);
+    loading.className = 'mf-loading';
+    for (const width of ['85%','64%','75%']) {
+      const line = node('div');
+      line.style.width = width;
+      loading.append(line);
+    }
+    return loading;
+  }
+  document.addEventListener('viewshow', event => {
+    const page = event.target;
+    if (!brandingEnabled || !page.matches?.('.libraryPage, #indexPage, #itemDetailPage') ||
+        !page.animate || !heroMotion()) return;
+    page.animate([{opacity:0.55},{opacity:1}],{duration:240,easing:'ease-out'});
+  });
   const hub = node('section');
   hub.className = 'mf-web-panel';
   hub.style.cssText = panel.style.cssText;
@@ -132,11 +186,12 @@
     launcher.setAttribute('aria-expanded', 'true');
     document.body.append(hub);
     renderHub();
+    hub.querySelector('button')?.focus({preventScroll:true});
   }
   function renderHub() {
     revision++;
     clearTimeout(typing);
-    const heading = node('strong', 'Maarfin');
+    const heading = node('strong', profileName || 'My profile');
     heading.style.fontSize = '19px';
     const exit = button('Close', clearHub);
     exit.style.float = 'right';
@@ -271,7 +326,8 @@
     const tile = label => {
       const box = node('div');
       box.style.cssText = 'padding:12px;border:1px solid #ffffff1f;border-radius:12px;background:linear-gradient(160deg,#ffffff0d,#ffffff05)';
-      const value = node('strong', '...');
+      const value = node('strong');
+      value.append(placeholder(label));
       value.style.cssText = 'display:block;color:#c4b5fd;overflow-wrap:anywhere;font-size:24px;line-height:1.2';
       const name = node('span', label);
       name.style.cssText = 'color:' + muted + ';font-size:12px';
@@ -542,7 +598,7 @@
       const heading = node('h2', 'My account');
       heading.style.margin = '0 0 4px';
       target.append(heading);
-      if (!ready) target.append(node('p', 'Loading your Maarfin account...'));
+      if (!ready) target.append(placeholder('Loading your Maarfin account'));
       else if (!has('portal')) target.append(node('p', 'Account details are not available on this server.'));
       else {
         accountView(target);
@@ -582,6 +638,7 @@
       const key = owner;
       const valid = () => run === revision && key === identity() && hub.isConnected;
       try {
+        feedback.replaceChildren(placeholder('Searching your library'));
         const ids = await callBridge('Member/search', q).catch(() => []);
         if (!valid()) return;
         const params = { UserId: api.getCurrentUserId(), Recursive: true, Limit: 12, IncludeItemTypes: 'Movie,Series,Episode' };
@@ -634,7 +691,7 @@
     }
   }
   launcher.onclick = openHub;
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') clearHub(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && hub.isConnected) { clearHub(); launcher.focus(); } });
   document.addEventListener('pointerdown', e => {
     if (!hub.contains(e.target) && !launcher.contains(e.target)) clearHub();
   });
@@ -642,8 +699,8 @@
     if (bridge) setMaarfinBrand(has('branding'));
     if (!header) return;
     if (!bridge || has('notifications') || has('portal') || has('search') || has('requests')) {
-      launcher.textContent = has('portal') && bridge.plan ? bridge.plan.replaceAll('_', ' ') : 'M';
+      loadProfile();
       if (launcher.parentNode !== header) header.prepend(launcher);
     } else { launcher.remove(); clearHub(); }
-    if (bridge && !has('notifications')) { bell.remove(); close(); toast.remove(); }
+    if (bridge && !has('notifications')) { bell.remove(); close(); toast.remove(); showCount(0); badge.textContent = ''; }
   }

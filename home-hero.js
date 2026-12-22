@@ -2,52 +2,53 @@
   const heroStyle = node('style');
   heroStyle.id = 'maarfin-hero-style';
   heroStyle.textContent = `
-.mf-hero{position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;height:540px;margin:0 0 1.4em;background:#070719;color:white;border-bottom:1px solid #ffffff12;font-family:"Plus Jakarta Sans",system-ui}
+.mf-hero{position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;height:380px;margin:0 0 12px;background:#070719;color:white;border-bottom:1px solid #ffffff12;font-family:"Plus Jakarta Sans",system-ui}
 .mf-hero-slide,.mf-hero::before{position:absolute;inset:0;z-index:-2}
 .mf-hero-slide{background:center 45%/cover no-repeat;opacity:0;transition:opacity .8s ease}
 .mf-hero-slide.is-active{opacity:1}
 .mf-hero::before{content:"";z-index:-1;background:linear-gradient(90deg,#070719 0%,#070719ea 20%,#0707198a 43%,transparent 73%),linear-gradient(0deg,#070719 0%,#07071980 27%,transparent 60%)}
-.mf-hero-body{position:absolute;left:3.25%;bottom:48px;width:min(760px,68%);max-height:calc(100% - 66px);overflow:auto;scrollbar-width:thin}
-.mf-hero-kicker{display:flex;align-items:center;gap:11px;font-size:15px;line-height:20px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#c4b5fd}
-.mf-hero-kicker:before{content:"";width:30px;height:4px;border-radius:4px;background:linear-gradient(105deg,#2558fc,#793bf0,#ed419b)}
-.mf-hero-brand{height:205px;display:flex;align-items:center}
-.mf-hero-logo{width:min(450px,96%);height:160px;object-fit:contain;object-position:left center;filter:drop-shadow(0 4px 10px #0005)}
-.mf-hero-title{font:900 clamp(40px,4.7vw,80px)/1.04 system-ui;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+.mf-hero-body{position:absolute;left:3.25%;bottom:32px;width:min(590px,62%);max-height:calc(100% - 50px);overflow:auto;scrollbar-width:thin}
+.mf-hero-kicker{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#c4b5fd}
+.mf-hero-kicker:before{content:"";width:22px;height:3px;border-radius:4px;background:linear-gradient(105deg,#2558fc,#793bf0,#ed419b)}
+.mf-hero-brand{display:flex;align-items:center;margin:15px 0}
+.mf-hero-logo{width:auto;height:auto;max-width:min(310px,95%);max-height:94px;object-fit:contain;object-position:left center;filter:drop-shadow(0 4px 10px #0005)}
+.mf-hero-title{font:850 clamp(28px,3.5vw,46px)/1.04 system-ui;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
 .mf-hero-title,.mf-hero-overview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.mf-hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;font-size:18px;color:#d4d6e7}
+.mf-hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 11px;font-size:14px;color:#d4d6e7}
 .mf-hero-meta b{padding:2px 9px;border:1px solid #ffffff57;border-radius:6px;font-size:.88em}
 .mf-hero-meta .mf-star{color:#ffc300}
-.mf-hero-overview{font-size:20px;line-height:1.55;min-height:3.1em;color:#e2e3ef;margin:16px 0 27px;text-shadow:0 2px 6px #0008}
-.mf-hero-actions{display:flex;gap:13px;flex-wrap:wrap;padding:3px 3px 5px}
-.mf-hero-actions .mf-action{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 29px;height:61px;font:800 19px system-ui;color:white;text-decoration:none;background:#ffffff20;border:1px solid #ffffff38;border-radius:17px;cursor:pointer}
+.mf-hero-overview{font-size:16px;line-height:1.45;color:#e2e3ef;margin:10px 0 0;text-shadow:0 2px 6px #0008}
+.mf-hero-actions{display:grid;grid-template-columns:max-content max-content;justify-content:start;align-items:center;gap:10px;margin-top:18px}
+
+.mf-hero-actions .mf-action{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0 19px;height:44px;font:700 15px system-ui;color:white;text-decoration:none;background:#ffffff20;border:1px solid #ffffff38;border-radius:12px;cursor:pointer}
 .mf-hero-actions .mf-hero-play{background:linear-gradient(115deg,#245ef0,#743def 52%,#ed469b);border:none}
-.mf-hero-play:before{content:"";border-left:14px solid white;border-block:9px solid transparent}
+.mf-hero-play:before{content:"";border-left:10px solid white;border-block:6px solid transparent}
 .mf-hero-tools,.mf-hero-dots{display:flex;align-items:center}
-.mf-hero-tools{position:absolute;right:2.3%;bottom:36px}
+.mf-hero-tools{position:absolute;right:3%;bottom:30px}
 .mf-hero-tools button{cursor:pointer;display:grid;place-items:center;border:0;background:transparent;color:white;padding:0 6px;height:40px;min-width:25px}
-.mf-hero-dots button:after{content:"";width:13px;height:13px;background:#ffffff61;border-radius:20px;transition:width .25s}
-.mf-hero-dots button[aria-current=true]:after{width:38px;background:linear-gradient(110deg,#2659fe,#ec409b)}
+.mf-hero-dots button:after{content:"";width:9px;height:9px;background:#ffffff61;border-radius:20px;transition:width .25s}
+.mf-hero-dots button[aria-current=true]:after{width:26px;background:linear-gradient(110deg,#2659fe,#ec409b)}
 .mf-hero-tools>button{opacity:0}
 .mf-hero-tools:is(:hover,:focus-within)>button,.mf-hero-tools>button[aria-pressed=true]{opacity:1}
 .mf-hero :is(button,a):focus-visible{outline:2px solid white;outline-offset:-2px}
 .mf-hero :is(button,a):hover{filter:brightness(1.25)}
 @media(max-width:900px){
-.mf-hero-body{width:92%;bottom:67px;max-height:calc(100% - 85px);left:4%}
-.mf-hero-tools{bottom:12px}
-.mf-hero-brand{height:165px}
-.mf-hero-meta{font-size:15px;gap:6px 10px}
-.mf-hero-overview{font-size:17px}
+.mf-hero-body{width:min(92%,560px);bottom:54px;max-height:calc(100% - 66px);left:4%}
+.mf-hero-tools{bottom:5px}
+.mf-hero-brand{margin:12px 0}
+.mf-hero-meta{font-size:14px;gap:5px 9px}
+.mf-hero-overview{font-size:15px}
 .mf-hero::before{background:linear-gradient(90deg,#070719bb,transparent),linear-gradient(0deg,#070719 0%,#070719ac 48%,transparent)}
 }
 @media(max-width:620px){
-.mf-hero{height:500px}
-.mf-hero-brand{height:133px}
-.mf-hero-logo{width:78%;height:110px}
+.mf-hero{height:350px}
+.mf-hero-brand{margin:10px 0}
+.mf-hero-logo{max-width:72%;max-height:72px}
 .mf-hero-kicker{font-size:12px}
-.mf-hero-overview{font-size:15px;margin:12px 0 16px}
+.mf-hero-overview{font-size:14px;margin:8px 0 0}
 .mf-hero-meta{font-size:13px}
-.mf-hero-actions{gap:8px}
-.mf-hero-actions .mf-action{height:48px;font-size:15px;padding:0 12px;border-radius:13px}
+.mf-hero-actions{gap:8px;margin-top:14px}
+.mf-hero-actions .mf-action{height:44px;font-size:14px;padding:0 12px;border-radius:10px}
 .mf-hero-tools{right:50%;transform:translateX(50%)}
 }
 @media(hover:none){.mf-hero-tools>button{opacity:1}}
@@ -57,22 +58,41 @@
   let heroItems = null, heroOwner = '', heroLoaded = 0, heroLoading = false, heroTimer = 0;
   const heroMotion = () => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function onHome() {
-    const hash = location.hash || '#/home';
-    return /^#\/home(\.html)?(\?|$)/.test(hash) && !/[?&]tab=[1-9]/.test(hash);
+    const [path] = location.hash.slice(1).split('?');
+    return /^(?:\/?(?:home|index)(?:\.html)?\/?)?$/i.test(path) || path === '/';
+  }
+  function heroArt(item) {
+    const tags = field(item,'ImageTags');
+    const backdrop = field(item,'BackdropImageTags')?.[0];
+    if (backdrop) return ['Backdrop/0',backdrop];
+    for (const kind of ['Thumb','Primary']) {
+      const tag = field(tags,kind);
+      if (tag) return [kind,tag];
+    }
+    return [];
   }
   async function loadHero() {
     const api = window.ApiClient;
     const key = owner;
     heroLoading = true;
     try {
-      const result = await api.getJSON(api.getUrl('Items', { UserId: api.getCurrentUserId(), Recursive: true,
-        IncludeItemTypes: 'Movie,Series', SortBy: 'DateCreated', SortOrder: 'Descending', ImageTypes: 'Backdrop',
-        Limit: 8, EnableUserData: true, Fields: 'Overview,Genres', EnableImageTypes: 'Backdrop,Logo', EnableTotalRecordCount: false }));
+      const params = {UserId:api.getCurrentUserId(), Recursive:true, IncludeItemTypes:'Movie,Series', Limit:36};
+      const fetchItems = async query => {
+        const result = await api.getJSON(api.getUrl('Items',query));
+        return (result?.Items || result?.items || []).filter(item => field(item,'Id') && field(item,'Name'));
+      };
+      let rows = await fetchItems({...params,SortBy:'DateCreated',SortOrder:'Descending',
+        EnableUserData:true,Fields:'Overview,Genres',EnableImages:true,ImageTypeLimit:1}).catch(() => []);
       if (key !== identity()) return;
-      heroItems = (result.Items || result.items || []).filter(item => (field(item, 'BackdropImageTags') || []).length).slice(0, 6);
-      heroOwner = key;
-      heroLoaded = Date.now();
-    } catch { heroItems = heroItems || []; heroLoaded = Date.now(); }
+      if (!rows.length) rows = await fetchItems(params);
+      if (key !== identity() || key !== heroOwner) return;
+      if (rows.length) {
+        const rank = item => ({'Backdrop/0':0, Thumb:1, Primary:2}[heroArt(item)[0]] ?? 3);
+        heroItems = rows.sort((a,b) => rank(a)-rank(b)).slice(0,6);
+        heroLoaded = Date.now();
+        document.querySelector('.mf-hero')?.remove();
+      }
+    } catch { console.warn('Maarfin spotlight unavailable. Retrying shortly.'); }
     finally { heroLoading = false; }
   }
   function heroMeta(item) {
@@ -104,8 +124,8 @@
     const slides = items.map(item => {
       const slide = node('div');
       slide.className = 'mf-hero-slide';
-      const tag = field(item, 'BackdropImageTags')[0];
-      slide.style.backgroundImage = 'url("' + api.getUrl('Items/' + field(item, 'Id') + '/Images/Backdrop/0', { tag, maxWidth: 1920, quality: 85 }) + '")';
+      const [kind,tag] = heroArt(item);
+      if (tag) slide.style.backgroundImage = 'url("' + api.getUrl('Items/' + field(item, 'Id') + '/Images/' + kind, { tag, maxWidth: 1920, quality: 85 }) + '")';
       hero.append(slide);
       return slide;
     });
@@ -146,26 +166,72 @@
       body.append(p);
       const actions = node('div');
       actions.className = 'mf-hero-actions';
-      // Jellyfin delegates play and resume commands through its items container.
-      const native = document.createElement('div', { is: 'emby-itemscontainer' });
-      native.setAttribute('is', 'emby-itemscontainer');
       const play = node('button', 'Watch now');
       play.type = 'button';
-      play.className = 'mf-action mf-hero-play itemAction';
-      Object.assign(play.dataset, {
-        action: 'play', id: field(item, 'Id'), serverid: field(item, 'ServerId') || api.serverId?.() || '',
-        type: field(item, 'Type'), isfolder: String(field(item, 'Type') === 'Series'),
-        mediatype: field(item, 'MediaType') || 'Video',
-        positionticks: String(field(field(item, 'UserData') || {}, 'PlaybackPositionTicks') || 0)
-      });
-      play.onclick = () => {
-        if (typeof native.refreshItems !== 'function') location.hash = details;
+      play.className = 'mf-action mf-hero-play';
+      play.onclick = async () => {
+        if (play.disabled) return;
+        const key = identity();
+        if (!key || key !== heroOwner) return;
+        play.disabled = true;
+        play.setAttribute('aria-busy','true');
+        try {
+          let target = item;
+          if (field(item,'Type') === 'Series') {
+            const id = field(item,'Id');
+            const query = {UserId:api.getCurrentUserId(),Limit:1,EnableUserData:true};
+            const first = async (path,params) => {
+              const result = await api.getJSON(api.getUrl(path,params));
+              return field(result,'Items')?.[0];
+            };
+            play.textContent = 'Loading...';
+            target = await first('Shows/NextUp',{...query,SeriesId:id,EnableResumable:true}).catch(() => null);
+            if (!target && play.isConnected && key === identity()) {
+              target = await first('Shows/' + encodeURIComponent(id) + '/Episodes',query);
+            }
+          }
+          if (!play.isConnected || key !== identity() || !onHome()) return;
+          if (!field(target,'Id')) throw Error('No playable episode');
+          // Jellyfin cancels a handled itemAction click. Only delegate again if it was ignored.
+          const command = node('button');
+          command.type = 'button';
+          command.hidden = true;
+          command.className = 'itemAction';
+          Object.assign(command.dataset, {
+            action:'play', id:field(target,'Id'), serverid:field(target,'ServerId') || api.serverId?.() || '',
+            type:field(target,'Type') || 'Episode', isfolder:'false', mediatype:'Video',
+            positionticks:String(field(field(target,'UserData'),'PlaybackPositionTicks') || 0)
+          });
+          const dispatch = host => {
+            host.append(command);
+            try {
+              return !command.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+            } finally { command.remove(); }
+          };
+          const host = container.querySelector('[is="emby-itemscontainer"]');
+          if (host && dispatch(host)) return;
+          // Home pages without a native shelf still need Jellyfin's delegated click handler.
+          const holder = node('div');
+          holder.hidden = true;
+          holder.innerHTML = '<div is="emby-itemscontainer" class="itemsContainer"></div>';
+          actions.append(holder);
+          try {
+            await new Promise(resolve => setTimeout(resolve,0));
+            if (!play.isConnected || key !== identity() || !onHome()) return;
+            if (!dispatch(holder.firstElementChild)) location.hash = details;
+          } finally { holder.remove(); }
+        } catch {
+          if (play.isConnected && key === identity() && onHome()) location.hash = details;
+        } finally {
+          play.disabled = false;
+          play.removeAttribute('aria-busy');
+          play.textContent = 'Watch now';
+        }
       };
-      native.append(play);
       const more = node('a', 'More info');
       more.className = 'mf-action';
       more.href = details;
-      actions.append(native, more);
+      actions.append(play, more);
       body.append(actions);
       body.scrollTop = 0;
     };
@@ -226,25 +292,38 @@
       clearInterval(heroTimer);
       if (!stopped && items.length > 1 && heroMotion()) heroTimer = setInterval(() => {
         if (!hero.isConnected) return clearInterval(heroTimer);
-        if (!hero.matches(':hover') && !hero.contains(document.activeElement) && !document.hidden && heroMotion()) show(index + 1);
+        if (!hero.querySelector('.mf-hero-play:disabled') && !hero.matches(':hover') && !hero.contains(document.activeElement) && !document.hidden && heroMotion()) show(index + 1);
       }, 8000);
     };
     show(0);
     restart();
     container.prepend(hero);
   }
+  let heroRetry = 0;
   function mountHomeHero() {
-    const homeTab = document.querySelector('#indexPage #homeTab');
     const existing = document.querySelector('.mf-hero');
-    const wanted = brandingEnabled && homeTab && onHome() && owner && owner === identity();
-    if (!wanted) { existing?.remove(); clearInterval(heroTimer); return; }
+    if (heroOwner !== owner) {
+      heroOwner = owner;
+      heroPaused = false;
+      heroItems = null;
+      heroRetry = 0;
+      existing?.remove();
+      clearInterval(heroTimer);
+    }
+    const homeTab = Array.from(document.querySelectorAll('#homeTab, .homePage .pageTabContent[data-index="0"]'))
+      .find(el => el.getClientRects().length && !el.closest('.hide,[hidden]'));
+    if (!brandingEnabled || !homeTab || !onHome() || !owner || owner !== identity()) {
+      existing?.remove();
+      clearInterval(heroTimer);
+      return;
+    }
     if (!heroStyle.isConnected) document.head.append(heroStyle);
-    if (heroOwner !== owner) { heroPaused=false; existing?.remove(); heroItems = null; heroOwner = ''; }
-    if ((!heroItems || Date.now() - heroLoaded > 10 * 60000) && !heroLoading) {
-      loadHero().then(() => { document.querySelector('.mf-hero')?.remove(); mountHomeHero(); });
-      if (!heroItems) return;
+    if (!heroLoading && Date.now() >= heroRetry && (!heroItems || Date.now()-heroLoaded > 600000)) {
+      heroRetry = Date.now()+30000;
+      loadHero().then(mountHomeHero);
     }
     if (!heroItems?.length || homeTab.querySelector('.mf-hero')) return;
     existing?.remove();
     renderHero(homeTab);
   }
+  document.addEventListener('viewshow', () => requestAnimationFrame(mountHomeHero));

@@ -233,7 +233,24 @@ html:not(.transparentDocument) .backgroundContainer:not(.withBackdrop):not(.back
   background-attachment:fixed !important;
 }
 html .skinHeader:not(.semiTransparent):not(.transparent):not(.osdHeader) {
-  background:{{bg}}e6 !important; backdrop-filter:blur(18px); box-shadow:0 1px 0 #ffffff12;
+  background:{{bg}}ef !important;box-shadow:0 1px 0 #ffffff21,0 8px 26px #0002;
+}
+@supports (backdrop-filter:blur(1px)) {
+  html .skinHeader:not(.semiTransparent):not(.transparent):not(.osdHeader) {
+    background:linear-gradient(115deg,{{bg}}bd,{{bg}}83 60%,#47268740),{{bg}}42 !important;
+    backdrop-filter:blur(24px) saturate(155%);
+  }
+}
+html .mf-member-badge:is(:focus-visible,:hover){outline:2px solid #c6baff;outline-offset:3px}
+html .mf-loading{display:grid;gap:7px;padding:8px 0}
+html .mf-loading>div{height:10px;border-radius:8px;background:#ffffff1a}
+html strong>.mf-loading>div:not(:first-child){display:none}
+@keyframes mfShine{from{background-position:160% 0}to{background-position:-80% 0}}
+@media(prefers-reduced-motion:no-preference) {
+  html .mf-loading>div,html .cardImageContainer.lazy:not(.lazy-loaded):not([style*="background-image"]){
+    background-image:linear-gradient(105deg,#ffffff06 30%,#ffffff21 50%,#ffffff06 70%);
+    background-size:240% 100%;animation:mfShine 1.6s linear infinite;
+  }
 }
 html .skinHeader:not(.semiTransparent):not(.transparent):not(.osdHeader)::after {
   content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--maarfin-brand);opacity:.55;pointer-events:none;
@@ -285,12 +302,20 @@ html .emby-scrollbuttons-button {
 }
 html .emby-scrollbuttons-button:hover {color:{{accent}} !important;border-color:{{accent}}66 !important}
 html .emby-scrollbuttons-button {
-  width:2.1em;height:2.1em;padding:0 !important;margin-inline:.2em !important;
+  box-sizing:border-box;width:2em;height:2em;padding:0 !important;margin:0 !important;
   display:inline-flex !important;align-items:center;justify-content:center;
 }
 html .emby-scrollbuttons-button>.material-icons {font-size:1.2em;min-width:0;min-height:0}
-html #indexPage .emby-scrollbuttons {padding-top:1.15em;min-width:0}
-html,html body,html .skinBody {background-color:{{bg}} !important}
+html .emby-scrollbuttons {gap:.5em;min-width:0}
+html #indexPage .emby-scrollbuttons {padding-top:.55em}
+html .emby-scrollbuttons + .emby-scroller {padding-top:.65em}
+html .emby-scroller-container:has(> .emby-scrollbuttons) > .sectionTitleContainer {
+  box-sizing:border-box;min-height:3em;padding-inline-end:6em;
+}
+/* Jellyfin draws video behind the web UI in transparent mode. */
+html.transparentDocument,html.transparentDocument body,html.transparentDocument :is(.skinBody,.backgroundContainer,#videoOsdPage) {
+  background:transparent !important;
+}
 html .headerTabs .emby-tabs-slider {gap:.35em;padding:.3em 0}
 html .headerTabs .emby-tab-button {
   border:0 !important;border-radius:999px !important;padding:.55em 1.15em !important;background:transparent !important;
@@ -322,7 +347,7 @@ html header.MuiAppBar-root .MuiStack-root > a[aria-current="page"] {
   background:{{mid}}33 !important;color:#fff !important;border-radius:999px;box-shadow:inset 0 0 0 1px {{accent}}55;
 }
 html .itemProgressBarForeground, html .button-submit, html .btnPlay.raised,
-html .mdl-slider-background-lower, html .countIndicator, html .playedIndicator {
+html .countIndicator, html .playedIndicator {
   background:{{brand}} !important;color:{{onBrand}} !important;
 }
 html .button-submit, html .btnPlay.raised {border-radius:12px !important;font-weight:700;border:0 !important;box-shadow:0 10px 26px -12px {{mid}}}
@@ -330,6 +355,16 @@ html .button-submit:hover, html .btnPlay.raised:hover {filter:brightness(1.12)}
 html .emby-checkbox:checked ~ .checkboxOutline {background:{{mid}} !important;border-color:{{mid}} !important}
 html .mdl-slider::-webkit-slider-thumb {background:{{accent}} !important}
 html .mdl-slider::-moz-range-thumb {background:{{accent}} !important}
+/* Video player: one solid colour on the seek and volume bars, no gradient. */
+html .mdl-slider-background-lower {background:{{accent}} !important}
+html .skinHeader.osdHeader,html .videoOsdBottom,html .videoOsd-appBar {
+  background:transparent !important;box-shadow:none !important;backdrop-filter:none !important;
+  text-shadow:0 1px 4px #000;
+}
+html .osdHeader .headerTop,html .videoOsdBottom .osdControls {
+  padding-inline:max(1em,env(safe-area-inset-left)) max(1em,env(safe-area-inset-right));
+}
+html :is(.osdHeader,.videoOsdBottom) :is(.material-icons,svg) {filter:drop-shadow(0 1px 2px #000a)}
 html :is(.emby-input,.emby-select-withcolor,.emby-textarea):focus {border-color:{{accent}} !important;box-shadow:0 0 0 3px {{accent}}33}
 html #loginPage .readOnlyContent, html #loginPage .manualLoginForm {
   background:{{surface}}ea;border-radius:20px;padding:1.4em;box-sizing:border-box;color:#f3f6ff;
