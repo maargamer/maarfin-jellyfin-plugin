@@ -9,6 +9,22 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.5.6.1",
+        "targetAbi": "12.4.0.0",
+        "changelog": "Video player top bar is transparent again. Tighter home rows with smaller scroll arrows. Media details, watch progress and section shortcuts. Cinematic spotlight with playback and swipe controls. Account overview, quick actions and expandable details.",
+        "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.5.6/Maarfin-2.5.6-jf12.zip",
+        "checksum": "2f919a35efd01d2d8e4c965c259255fe",
+        "timestamp": "2026-12-22T12:43:29.464Z"
+      },
+      {
+        "version": "2.5.6.0",
+        "targetAbi": "10.11.5.0",
+        "changelog": "Video player top bar is transparent again. Tighter home rows with smaller scroll arrows. Media details, watch progress and section shortcuts. Cinematic spotlight with playback and swipe controls. Account overview, quick actions and expandable details.",
+        "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.5.6/Maarfin-2.5.6.zip",
+        "checksum": "d1d946aa054c0f3dabe87d13d2bb453d",
+        "timestamp": "2026-12-22T12:43:29.467Z"
+      },
+      {
         "version": "2.5.3.1",
         "targetAbi": "12.4.0.0",
         "changelog": "Open Jellyfin from Maarfin already signed in (needs Quick Connect). Home spotlight with controls, Surprise me and watch progress. Maarfin screensaver, browser icons, Jellyfin 12.4 branding and login styling. Notifications in the Maarfin member menu.",

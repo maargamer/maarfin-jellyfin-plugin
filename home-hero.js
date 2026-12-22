@@ -2,78 +2,57 @@
   const heroStyle = node('style');
   heroStyle.id = 'maarfin-hero-style';
   heroStyle.textContent = `
-.mf-hero{position:relative;overflow:hidden;margin:0 0 1.4em;height:540px;display:flex;align-items:flex-end;
-  color:#f8fafc;isolation:isolate;border-bottom:1px solid #ffffff10}
-.mf-hero-slide{position:absolute;inset:0;background:center 20%/cover no-repeat;opacity:0;transform:scale(1.04);
-  transition:opacity .9s ease,transform 7s ease;z-index:-2}
-.mf-hero-slide.is-active{opacity:1;transform:scale(1)}
-.mf-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(90deg,#07071af2 0%,#07071acc 32%,#07071a33 62%,transparent 80%),
-    linear-gradient(0deg,#07071a 0%,#07071a99 22%,transparent 55%),
-    radial-gradient(ellipse 50% 60% at 0 100%,#7c3aed40,transparent 70%)}
-.mf-hero-body{position:relative;max-height:100%;overflow-y:auto;scrollbar-width:thin;max-width:min(640px,92vw);padding:0 3.3% clamp(28px,5vh,56px);box-sizing:border-box}
-.mf-hero-kicker{display:inline-flex;align-items:center;gap:8px;font:700 12px/1 "Plus Jakarta Sans",system-ui;letter-spacing:.14em;
-  text-transform:uppercase;color:#c4b5fd;margin-bottom:14px}
-.mf-hero-kicker::before{content:"";width:22px;height:3px;border-radius:3px;background:var(--maarfin-brand,linear-gradient(90deg,#2563eb,#7c3aed,#ec4899))}
-.mf-hero-logo{display:block;max-width:min(420px,70vw);max-height:130px;object-fit:contain;object-position:left bottom;margin-bottom:14px;
-  filter:drop-shadow(0 6px 22px #000c)}
-.mf-hero-title{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0 0 10px;font:800 clamp(28px,4.6vw,56px)/1.05 "Plus Jakarta Sans",system-ui;letter-spacing:-.03em;text-shadow:0 4px 24px #000a}
-.mf-hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:#d6d9ef;margin-bottom:12px}
-.mf-hero-meta b{padding:1px 7px;border:1px solid #ffffff55;border-radius:5px;font-size:12px;font-weight:700}
-.mf-hero-meta .mf-star{color:#fbbf24}
-.mf-hero-overview{margin:0 0 20px;font-size:15px;line-height:1.55;color:#e4e6f5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
-  text-shadow:0 2px 12px #000c}
-.mf-hero-actions{display:flex;flex-wrap:wrap;gap:10px}
-.mf-hero-actions a{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font:700 15px "Plus Jakarta Sans",system-ui;
-  text-decoration:none;transition:transform .15s ease,filter .15s ease,background .15s ease}
-.mf-hero-actions a:hover{transform:translateY(-1px);filter:brightness(1.1)}
-.mf-hero-actions a:focus-visible{outline:2px solid #c4b5fd;outline-offset:3px}
-.mf-hero-play{background:var(--maarfin-brand,linear-gradient(120deg,#2563eb,#7c3aed,#ec4899));color:#fff;box-shadow:0 12px 30px -12px #7c3aed}
-.mf-hero-play::before{content:"";border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent currentColor}
-.mf-hero-more{background:#ffffff1f;color:#fff;border:1px solid #ffffff33;backdrop-filter:blur(10px)}
-.mf-hero-dots{position:absolute;right:3.3%;bottom:clamp(28px,5vh,56px);display:flex;gap:8px}
-.mf-hero-dots button{width:10px;height:10px;padding:0;border-radius:10px;border:0;background:#ffffff59;cursor:pointer;transition:width .3s ease,background .3s ease}
-.mf-hero-dots button[aria-current="true"]{width:28px;background:var(--maarfin-brand,linear-gradient(90deg,#7c3aed,#ec4899))}
-.mf-hero-dots button:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
-@media(max-width:620px){
-  .mf-hero{height:500px}
-  .mf-hero::before{background:linear-gradient(0deg,#07071a 0%,#07071ae6 34%,#07071a40 70%,transparent 100%)}
-  .mf-hero-body{padding:0 5% 52px}
-  .mf-hero-overview{-webkit-line-clamp:2;font-size:14px}
-  .mf-hero-dots{left:5%;right:auto;bottom:20px}
+.mf-hero{position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;height:540px;margin:0 0 1.4em;background:#070719;color:white;border-bottom:1px solid #ffffff12;font-family:"Plus Jakarta Sans",system-ui}
+.mf-hero-slide,.mf-hero::before{position:absolute;inset:0;z-index:-2}
+.mf-hero-slide{background:center 45%/cover no-repeat;opacity:0;transition:opacity .8s ease}
+.mf-hero-slide.is-active{opacity:1}
+.mf-hero::before{content:"";z-index:-1;background:linear-gradient(90deg,#070719 0%,#070719ea 20%,#0707198a 43%,transparent 73%),linear-gradient(0deg,#070719 0%,#07071980 27%,transparent 60%)}
+.mf-hero-body{position:absolute;left:3.25%;bottom:48px;width:min(760px,68%);max-height:calc(100% - 66px);overflow:auto;scrollbar-width:thin}
+.mf-hero-kicker{display:flex;align-items:center;gap:11px;font-size:15px;line-height:20px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#c4b5fd}
+.mf-hero-kicker:before{content:"";width:30px;height:4px;border-radius:4px;background:linear-gradient(105deg,#2558fc,#793bf0,#ed419b)}
+.mf-hero-brand{height:205px;display:flex;align-items:center}
+.mf-hero-logo{width:min(450px,96%);height:160px;object-fit:contain;object-position:left center;filter:drop-shadow(0 4px 10px #0005)}
+.mf-hero-title{font:900 clamp(40px,4.7vw,80px)/1.04 system-ui;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+.mf-hero-title,.mf-hero-overview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mf-hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;font-size:18px;color:#d4d6e7}
+.mf-hero-meta b{padding:2px 9px;border:1px solid #ffffff57;border-radius:6px;font-size:.88em}
+.mf-hero-meta .mf-star{color:#ffc300}
+.mf-hero-overview{font-size:20px;line-height:1.55;min-height:3.1em;color:#e2e3ef;margin:16px 0 27px;text-shadow:0 2px 6px #0008}
+.mf-hero-actions{display:flex;gap:13px;flex-wrap:wrap;padding:3px 3px 5px}
+.mf-hero-actions .mf-action{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 29px;height:61px;font:800 19px system-ui;color:white;text-decoration:none;background:#ffffff20;border:1px solid #ffffff38;border-radius:17px;cursor:pointer}
+.mf-hero-actions .mf-hero-play{background:linear-gradient(115deg,#245ef0,#743def 52%,#ed469b);border:none}
+.mf-hero-play:before{content:"";border-left:14px solid white;border-block:9px solid transparent}
+.mf-hero-tools,.mf-hero-dots{display:flex;align-items:center}
+.mf-hero-tools{position:absolute;right:2.3%;bottom:36px}
+.mf-hero-tools button{cursor:pointer;display:grid;place-items:center;border:0;background:transparent;color:white;padding:0 6px;height:40px;min-width:25px}
+.mf-hero-dots button:after{content:"";width:13px;height:13px;background:#ffffff61;border-radius:20px;transition:width .25s}
+.mf-hero-dots button[aria-current=true]:after{width:38px;background:linear-gradient(110deg,#2659fe,#ec409b)}
+.mf-hero-tools>button{opacity:0}
+.mf-hero-tools:is(:hover,:focus-within)>button,.mf-hero-tools>button[aria-pressed=true]{opacity:1}
+.mf-hero :is(button,a):focus-visible{outline:2px solid white;outline-offset:-2px}
+.mf-hero :is(button,a):hover{filter:brightness(1.25)}
+@media(max-width:900px){
+.mf-hero-body{width:92%;bottom:67px;max-height:calc(100% - 85px);left:4%}
+.mf-hero-tools{bottom:12px}
+.mf-hero-brand{height:165px}
+.mf-hero-meta{font-size:15px;gap:6px 10px}
+.mf-hero-overview{font-size:17px}
+.mf-hero::before{background:linear-gradient(90deg,#070719bb,transparent),linear-gradient(0deg,#070719 0%,#070719ac 48%,transparent)}
 }
-@media(prefers-reduced-motion:reduce){.mf-hero-slide{transition:none;transform:none}}
+@media(max-width:620px){
+.mf-hero{height:500px}
+.mf-hero-brand{height:133px}
+.mf-hero-logo{width:78%;height:110px}
+.mf-hero-kicker{font-size:12px}
+.mf-hero-overview{font-size:15px;margin:12px 0 16px}
+.mf-hero-meta{font-size:13px}
+.mf-hero-actions{gap:8px}
+.mf-hero-actions .mf-action{height:48px;font-size:15px;padding:0 12px;border-radius:13px}
+.mf-hero-tools{right:50%;transform:translateX(50%)}
+}
+@media(hover:none){.mf-hero-tools>button{opacity:1}}
+@media(prefers-reduced-motion:reduce){.mf-hero-slide,.mf-hero-dots button:after{transition:none}}
 `;
-  heroStyle.textContent += `.mf-hero-body{padding-bottom:92px;max-width:min(670px,96vw)}
-.mf-hero-actions button,.mf-hero-tools button{cursor:pointer;color:#fff;background:#14152bc9;border:1px solid #ffffff36;border-radius:12px;padding:12px 18px;font:650 15px system-ui}
-.mf-hero-tools{display:flex;align-items:center;gap:8px;position:absolute;bottom:22px;left:3.3%;right:3.3%}
-.mf-hero-tools button{padding:0;width:38px;height:38px;font-size:21px;border-radius:50%}
-.mf-hero-tools button:last-child{font-size:14px}
-.mf-hero-tools .mf-hero-dots{position:static;margin-inline:8px;align-items:center;gap:4px}
-.mf-hero-tools .mf-hero-dots button{width:20px;height:32px;background:transparent;border:none;border-radius:0;display:grid;place-items:center}
-.mf-hero-tools .mf-hero-dots button::after{content:"";width:9px;height:9px;border-radius:10px;background:#ffffff6b}
-.mf-hero-tools .mf-hero-dots button[aria-current=true]::after{width:20px;background:#fff}
-.mf-hero button:focus-visible{outline:3px solid #c4b5fd;outline-offset:3px}
-.mf-hero button:hover{border-color:#c4b5fd;filter:brightness(1.25)}
-.mf-watch{display:flex;align-items:center;gap:10px;font:600 13px system-ui;color:#d8d6ff;margin-bottom:14px}
-.mf-watch progress{height:6px;width:130px;border:0;border-radius:8px;overflow:hidden;accent-color:#ad8aff}
-.mf-watch progress::-webkit-progress-bar{background:#ffffff30}
-.mf-watch progress::-webkit-progress-value{background:var(--maarfin-brand,#ad8aff)}
-@media(max-width:620px){
- .mf-hero-body{padding:36px 5% 78px}
- .mf-hero-tools{left:5%;gap:5px;bottom:16px}
- .mf-hero-tools .mf-hero-dots{margin-inline:2px;gap:2px}
- .mf-hero-actions :is(a,button){padding:11px 13px;font-size:14px}
-}
-@media(prefers-reduced-motion:no-preference){
- .mf-hero-kicker,.mf-hero-title,.mf-hero-overview,.mf-hero-logo{animation:mfSpotIn .38s ease-out backwards}
- @keyframes mfSpotIn{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
-}`;
-  heroStyle.textContent += `.mf-hero{box-sizing:border-box;padding-top:24px}
-.mf-hero-tools{width:fit-content;background:#07091a99;border-radius:32px;padding:3px;backdrop-filter:blur(12px)}
-.mf-hero-tools>button{background:transparent;border:0}
-.mf-hero-tools>button:hover{background:#ffffff20}
-@media(max-width:620px){.mf-hero-tools{max-width:92%;overflow:auto}}`;
   let heroPaused=false;
   let heroItems = null, heroOwner = '', heroLoaded = 0, heroLoading = false, heroTimer = 0;
   const heroMotion = () => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -111,7 +90,7 @@
       meta.append(node('span', minutes >= 60 ? Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min' : minutes + ' min'));
     }
     if (field(item, 'Type') === 'Series') meta.append(node('span', 'Series'));
-    const genres = (field(item, 'Genres') || []).slice(0, 3).join(' · ');
+    const genres = (field(item, 'Genres') || []).slice(0, 2).join(' · ');
     if (genres) meta.append(node('span', genres));
     return meta;
   }
@@ -146,6 +125,9 @@
       const kicker = node('div', field(item, 'Type') === 'Series' ? 'New series' : 'New on Maarfin');
       kicker.className = 'mf-hero-kicker';
       body.replaceChildren(kicker);
+      const brand = node('div');
+      brand.className = 'mf-hero-brand';
+      body.append(brand);
       const logoTag = field(field(item, 'ImageTags') || {}, 'Logo');
       const title = node('h2', field(item, 'Name'));
       title.className = 'mf-hero-title';
@@ -155,44 +137,37 @@
         logo.alt = field(item, 'Name');
         logo.src = api.getUrl('Items/' + field(item, 'Id') + '/Images/Logo', { tag: logoTag, maxWidth: 840 });
         logo.onerror = () => logo.replaceWith(title);
-        body.append(logo);
-      } else body.append(title);
+        brand.append(logo);
+      } else brand.append(title);
       body.append(heroMeta(item));
       const overview = field(item, 'Overview');
-      if (overview) { const p = node('p', overview); p.className = 'mf-hero-overview'; body.append(p); }
+      const p = node('p', overview || '');
+      p.className = 'mf-hero-overview';
+      body.append(p);
       const actions = node('div');
       actions.className = 'mf-hero-actions';
-      const data = field(item,'UserData') || {};
-      const duration = Number(field(item,'RunTimeTicks'));
-      const position = Number(field(data,'PlaybackPositionTicks'));
-      const percent = Math.min(100, Math.max(0,Number(field(data,'PlayedPercentage')) || (duration ? position / duration * 100 : 0) || 0));
-      const watched = field(data,'Played');
-      if (watched || percent > 0) {
-        const status = node('div',watched ? '✓ Watched' : Math.round(percent)+'% watched');
-        status.className='mf-watch';
-        if (!watched) {
-          const bar=node('progress');
-          bar.max=100; bar.value=percent;
-          bar.setAttribute('aria-label','Watch progress');
-          status.prepend(bar);
-        }
-        body.append(status);
-      }
-      const more = node('a',field(item,'Type')==='Series'?'View episodes':'More info');
-      more.className='mf-hero-play';
-      more.href=details;
-      actions.append(more);
-      if(items.length>1){
-        const random=node('button','⤨  Surprise me');
-        random.type='button';
-        random.onclick=()=>{
-          show(index+1+Math.floor(Math.random()*(items.length-1)));
-          body.querySelector('button')?.focus({preventScroll:true});
-          restart();
-        };
-        actions.append(random);
-      }
+      // Jellyfin delegates play and resume commands through its items container.
+      const native = document.createElement('div', { is: 'emby-itemscontainer' });
+      native.setAttribute('is', 'emby-itemscontainer');
+      const play = node('button', 'Watch now');
+      play.type = 'button';
+      play.className = 'mf-action mf-hero-play itemAction';
+      Object.assign(play.dataset, {
+        action: 'play', id: field(item, 'Id'), serverid: field(item, 'ServerId') || api.serverId?.() || '',
+        type: field(item, 'Type'), isfolder: String(field(item, 'Type') === 'Series'),
+        mediatype: field(item, 'MediaType') || 'Video',
+        positionticks: String(field(field(item, 'UserData') || {}, 'PlaybackPositionTicks') || 0)
+      });
+      play.onclick = () => {
+        if (typeof native.refreshItems !== 'function') location.hash = details;
+      };
+      native.append(play);
+      const more = node('a', 'More info');
+      more.className = 'mf-action';
+      more.href = details;
+      actions.append(native, more);
       body.append(actions);
+      body.scrollTop = 0;
     };
     let stopped=heroPaused;
     if(items.length>1){
@@ -207,7 +182,6 @@
         tools.append(btn);
         return btn;
       }
-      control('‹','Previous title',()=>{show(index-1);restart();});
       items.forEach((item,i)=>{
         const dot=node('button');
         dot.type='button';
@@ -215,24 +189,44 @@
         dot.onclick=()=>{show(i);restart();};
         dots.append(dot);
       });
-      tools.append(dots);
-      control('›','Next title',()=>{show(index+1);restart();});
       if(heroMotion()){
         const toggle=control(stopped?'▶':'Ⅱ',stopped?'Resume rotation':'Pause rotation',()=>{
           stopped=!stopped; heroPaused=stopped;
           toggle.textContent=stopped?'▶':'Ⅱ';
           toggle.title=stopped?'Resume rotation':'Pause rotation';
           toggle.setAttribute('aria-label',toggle.title);
+          toggle.setAttribute('aria-pressed',String(stopped));
           restart();
         });
       }
+      tools.append(dots);
       hero.append(tools);
+      hero.addEventListener('keydown', e => {
+        if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        show(index + (e.key === 'ArrowRight' ? 1 : -1));
+        dots.children[index].focus({preventScroll:true});
+        restart();
+      });
+      let touch;
+      hero.addEventListener('touchstart', e => { touch = e.touches.length === 1 ? e.touches[0] : null; }, {passive:true});
+      hero.addEventListener('touchend', e => {
+        if (!touch) return;
+        const dx = e.changedTouches[0].clientX - touch.clientX;
+        const dy = e.changedTouches[0].clientY - touch.clientY;
+        touch = null;
+        if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.5)) {
+          show(index + (dx < 0 ? 1 : -1));
+          restart();
+        }
+      }, {passive:true});
     }
     const restart = () => {
       clearInterval(heroTimer);
       if (!stopped && items.length > 1 && heroMotion()) heroTimer = setInterval(() => {
         if (!hero.isConnected) return clearInterval(heroTimer);
-        if (!hero.matches(':hover') && !body.contains(document.activeElement) && !document.hidden && heroMotion()) show(index + 1);
+        if (!hero.matches(':hover') && !hero.contains(document.activeElement) && !document.hidden && heroMotion()) show(index + 1);
       }, 8000);
     };
     show(0);

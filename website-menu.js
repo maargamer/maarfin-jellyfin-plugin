@@ -231,7 +231,7 @@
     const renew = button('Renew now', () => visit('/member/upgrade'));
     renew.className = 'mf-renew';
     renew.style.cssText += ';margin:0;background:linear-gradient(135deg,#2563eb,#7c3aed,#ec4899);border:0';
-    bar.append(node('span', daysLeft === 1 ? 'Your membership ends tomorrow.' : 'Your membership ends in ' + daysLeft + ' days.'), renew);
+    bar.append(node('span', daysLeft === 1 ? 'Your membership ends within 24 hours.' : 'Your membership ends in ' + daysLeft + ' days.'), renew);
     target.append(bar);
   }
   function membershipProgress(target, info) {
@@ -267,19 +267,19 @@
   }
   function statTiles(target) {
     const grid = node('div');
-    grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:0 0 14px';
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px';
     const tile = label => {
       const box = node('div');
       box.style.cssText = 'padding:12px;border:1px solid #ffffff1f;border-radius:12px;background:linear-gradient(160deg,#ffffff0d,#ffffff05)';
       const value = node('strong', '...');
-      value.style.cssText = 'display:block;font-size:22px;line-height:1.2';
+      value.style.cssText = 'display:block;color:#c4b5fd;overflow-wrap:anywhere;font-size:24px;line-height:1.2';
       const name = node('span', label);
       name.style.cssText = 'color:' + muted + ';font-size:12px';
       box.append(value, name);
       grid.append(box);
       return value;
     };
-    const tiles = { movies: tile('Movies watched'), episodes: tile('Episodes watched'), hours: tile('Hours this month'), favorites: tile('Favorites') };
+    const tiles = { movies: tile('Movies watched'), episodes: tile('Episodes watched'), hours: tile('Est. hours this month'), favorites: tile('Favorites') };
     target.append(grid);
     const alive = sectionGuard(grid);
     const api = window.ApiClient;
@@ -373,42 +373,65 @@
     box.append(button('Open support', () => visit('/member/support')));
   }
   function accountView(target = hub) {
-    const info = bridge.account;
-    if (!bridge.linked || !info) target.append(node('p', 'Sign in on the website to link your Jellyfin account.'));
-    else {
+    const info = bridge.linked && bridge.account;
+    const card = node('div');
+    card.style.cssText = 'background:linear-gradient(125deg,#31256599,#19244066);border:1px solid #aa99ff40;border-radius:18px;padding:0 16px 16px;margin:12px 0 16px;overflow-wrap:anywhere';
+    target.append(card);
+    let me;
+    if (info) {
       const api = window.ApiClient;
-      const me = api.getJSON(api.getUrl('Users/' + api.getCurrentUserId()));
+      me = api.getJSON(api.getUrl('Users/' + api.getCurrentUserId()));
       me.catch(() => {});
-      profileHeader(target, info, me);
-      renewalBar(target);
-      membershipProgress(target, info);
-      const tiles = statTiles(target);
-      const membership = section(target, 'Membership');
-      membership.lastChild.remove();
-      membershipDetails(membership, info);
-      accessDetails(section(target, 'Access'), me);
-      watchStats(section(target, 'Recently watched'), tiles.hours);
-      deviceList(section(target, 'Signed-in devices'));
-      if (info.referralCode) referralDetails(section(target, 'Referrals'), info);
-      supportDetails(section(target, 'Support'), info);
+      profileHeader(card, info, me);
+      membershipProgress(card, info);
+      renewalBar(card);
+    } else {
+      card.append(node('p', 'Sign in on the Maarfin website to link your Jellyfin account.'));
     }
-    for (const [label, path] of [['Dashboard',''],['Renew or upgrade','/upgrade'],['Billing','/billing'],
-        ['Profile','/profile'],['Redeem code','/upgrade']])
-      target.append(button(label, () => visit('/member' + path, label === 'Redeem code')));
+    const actions = node('div');
+    actions.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
+    const action = (label, path, primary = false) => {
+      const btn = button(label, () => visit('/member' + path, label === 'Redeem code'));
+      btn.style.cssText += ';margin:0;min-height:44px;overflow-wrap:anywhere';
+      if (primary) btn.style.cssText += ';grid-column:1/-1;background:linear-gradient(110deg,#3456d1,#7139ce)';
+      actions.append(btn);
+    };
+    action('Dashboard', '', true);
+    action('Profile', '/profile');
+    action('Billing', '/billing');
+    action('Renew or upgrade', '/upgrade');
+    action('Redeem code', '/upgrade');
+    card.append(actions);
     if (bridge.qr?.startsWith('data:image/png;base64,')) {
-      const qr = node('details');
+      const qr = section(card, 'Renew on another device');
       const image = node('img');
       image.src = bridge.qr;
       image.alt = 'Scan to open the Maarfin renewal page';
-      qr.append(node('summary', 'Renew on another device'), image);
-      target.append(qr);
+      image.style.cssText = 'display:block;max-width:100%;margin:auto';
+      qr.lastChild.replaceWith(image);
     }
+    if (!info) return;
+    const heading = node('h3', 'Viewing activity');
+    heading.style.cssText = 'font-size:16px;margin:18px 0 10px';
+    target.append(heading);
+    const tiles = statTiles(target);
+    watchStats(section(target, 'Recently watched'), tiles.hours);
+    const membership = section(target, 'Membership');
+    membership.lastChild.remove();
+    membershipDetails(membership, info);
+    accessDetails(section(target, 'Access'), me);
+    const devices = section(target, 'Signed-in devices');
+    devices.addEventListener('toggle', () => {
+      if (devices.open && devices.isConnected) deviceList(devices);
+    }, { once: true });
+    if (info.referralCode) referralDetails(section(target, 'Referrals'), info);
+    supportDetails(section(target, 'Support'), info);
   }
   function section(target, title) {
-    const box = node('section');
-    box.style.cssText = 'margin:0 0 14px;padding:14px;border:1px solid #ffffff1f;border-radius:12px;background:#ffffff08';
-    const heading = node('strong', title);
-    heading.style.cssText = 'display:block;margin-bottom:8px;font-size:15px';
+    const box = node('details');
+    box.style.cssText = 'margin:10px 0;padding:0 14px 12px;border:1px solid #ffffff1f;border-radius:12px;background:#ffffff08;overflow-wrap:anywhere';
+    const heading = node('summary', title);
+    heading.style.cssText = 'padding:14px 0 2px;cursor:pointer;font-size:15px;font-weight:650;color:#edeaff';
     box.append(heading, node('p', 'Loading...'));
     target.append(box);
     return box;
@@ -512,6 +535,7 @@
     const signature = JSON.stringify(ready ? [owner, bridge.features, bridge.plan, bridge.expiry, bridge.account, usage] : [owner]);
     for (const target of document.querySelectorAll('[data-maarfin-account]')) {
       if (target.dataset.mfSignature === signature) continue;
+      const expanded = new Set(Array.from(target.querySelectorAll('details[open]'), el => el.firstChild.textContent));
       target.dataset.mfSignature = signature;
       target.replaceChildren();
       target.style.cssText = 'max-width:560px;margin:0 auto;padding:24px 16px;color:#f4f4ff;font:15px/1.5 "Plus Jakarta Sans",system-ui';
@@ -520,7 +544,12 @@
       target.append(heading);
       if (!ready) target.append(node('p', 'Loading your Maarfin account...'));
       else if (!has('portal')) target.append(node('p', 'Account details are not available on this server.'));
-      else accountView(target);
+      else {
+        accountView(target);
+        for (const box of target.querySelectorAll('details')) {
+          if (expanded.has(box.firstChild.textContent)) box.open = true;
+        }
+      }
     }
   }
   function searchView() {

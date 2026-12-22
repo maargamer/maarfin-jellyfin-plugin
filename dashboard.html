@@ -270,7 +270,7 @@ html .cardScalable, html .cardImageContainer, html .cardOverlayContainer {
 html .cardScalable {box-shadow:0 5px 16px #0003}
 html .cardBox:focus-within .cardScalable {outline:3px solid {{accent}}}
 html #indexPage .homeSectionsContainer {padding-top:.5em}
-html #indexPage .verticalSection {margin-bottom:1.7em}
+html #indexPage .verticalSection {margin-bottom:.9em}
 html #indexPage .sectionTitleContainer {margin-bottom:.4em}
 html #indexPage .sectionTitle {font-size:1.3em;font-weight:700}
 html .cardText {color:#f3f6ff}
@@ -284,6 +284,12 @@ html .emby-scrollbuttons-button {
   backdrop-filter:blur(10px);box-shadow:0 6px 18px #0006;
 }
 html .emby-scrollbuttons-button:hover {color:{{accent}} !important;border-color:{{accent}}66 !important}
+html .emby-scrollbuttons-button {
+  width:2.1em;height:2.1em;padding:0 !important;margin-inline:.2em !important;
+  display:inline-flex !important;align-items:center;justify-content:center;
+}
+html .emby-scrollbuttons-button>.material-icons {font-size:1.2em;min-width:0;min-height:0}
+html #indexPage .emby-scrollbuttons {padding-top:1.15em;min-width:0}
 html,html body,html .skinBody {background-color:{{bg}} !important}
 html .headerTabs .emby-tabs-slider {gap:.35em;padding:.3em 0}
 html .headerTabs .emby-tab-button {
@@ -384,7 +390,7 @@ html img.logoScreenSaverImage {
 html :is(.splashLogo,.adminDrawerLogo,.MuiAppBar-root,.skinHeader) img:is([src*="banner-dark"],[src*="banner-light"]) {
   content:var(--maarfin-wordmark) !important;object-fit:contain;filter:brightness(1.35);
 }
-html header.MuiAppBar-root:not(:has(.osdControls)) {
+html header.MuiAppBar-root:not(:has(.osdControls)):not(.videoOsd-appBar):not(:has(.videoOsd-appBar)) {
   background:linear-gradient(115deg,{{bg}}fa,{{surface}}ed) !important;
   color:#fafaff;backdrop-filter:blur(20px);
   border-bottom:1px solid {{accent}}38;box-shadow:0 6px 24px #0002;

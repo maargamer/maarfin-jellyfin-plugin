@@ -18,7 +18,7 @@ ${css.replace(/^      /gm,'  ')}
   if (document.head) apply();
   else document.addEventListener('DOMContentLoaded', apply, { once: true });
 ${fs.readFileSync('branding.js', 'utf8')}
-${fs.readFileSync('notifications.js', 'utf8').replace('  // Website member menu', () => fs.readFileSync('website-menu.js', 'utf8') + fs.readFileSync('home-hero.js', 'utf8'))}
+${fs.readFileSync('notifications.js', 'utf8').replace('  // Website member menu', () => fs.readFileSync('website-menu.js', 'utf8') + fs.readFileSync('home-hero.js', 'utf8') + '\n' + fs.readFileSync('media-details.js', 'utf8'))}
 })();
 `;
 new Function(script);

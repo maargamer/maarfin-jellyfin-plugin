@@ -122,6 +122,7 @@
       try { read = new Set(JSON.parse(localStorage.getItem('mf.read:' + key) || '[]')); }
       catch { read = new Set(); }
     }
+    mountDetails();
     if (!key && !document.hidden) loginRenewal();
     if (!key || document.hidden) return;
     const header = document.querySelector('.headerRight');
