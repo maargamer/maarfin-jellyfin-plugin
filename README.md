@@ -1,5 +1,11 @@
 ﻿# Maarfin for Jellyfin 10.11.5 and 12.4.0
 
+## Account view and server logo in 2.2.0
+
+The Account view in the member menu and in Custom Tabs now opens with the member's profile picture, name, email, plan, status and Discord name, followed by a membership period progress bar and tiles for movies and episodes watched, hours this month and favorites. Sections cover membership details with the last plan changes and code redemptions, access (streams, devices, sessions, libraries, downloads and parental limit), recently watched titles, signed-in devices, the referral code with a copy button, and open support tickets and media requests. Deploy the updated Maarfin backend with the plugin so the extra account details are sent.
+
+With [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) installed, the plugin replaces the Jellyfin logo with the full Maarfin logo in Jellyfin Web on the server, before any script runs, and sets the browser tab icon. It is on by default. Turn it off or on under Jellyfin Web appearance → Server logo, then reload Jellyfin Web. The Injector theme also uses the full logo in the Jellyfin 12 header.
+
 ## Account tab in 2.1.0
 
 The Account view in the member menu and in Custom Tabs now shows:
@@ -84,7 +90,7 @@ When changing the theme CSS in dashboard.html, run `node build-theme.cjs` from j
 
 ## Jellyfin Web appearance in 1.4
 
-For manual installs use Maarfin-2.1.0-jf12.zip for 12.4.0 or Maarfin-2.1.0.zip for 10.11.5. Install one DLL per server.
+For manual installs use Maarfin-2.2.0-jf12.zip for 12.4.0 or Maarfin-2.2.0.zip for 10.11.5. Install one DLL per server.
 
 Open Dashboard → Plugins → Maarfin → Jellyfin Web appearance. Choose a palette and preview it locally. Leaving the page ends the preview. Apply to all users saves a marked block in Jellyfin's custom CSS. Reload the web client after saving. Native apps and clients that disable server CSS may ignore the theme.
 

@@ -18,6 +18,7 @@ public sealed class Services : IPluginServiceRegistrator
         services.AddHostedService<StreamMonitor>();
         services.AddHostedService<ExpiryMonitor>();
         services.AddHostedService<InjectorStartup>();
+        services.AddHostedService<WebBrandingStartup>();
     }
 }
 

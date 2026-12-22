@@ -14,6 +14,7 @@ public sealed class Settings : BasePluginConfiguration
     public string ApiKey { get; set; } = "";
     public bool AutoSync { get; set; }
     public string InjectorTheme { get; set; } = "";
+    public bool WebLogo { get; set; } = true;
 }
 
 public sealed class Plugin : BasePlugin<Settings>, IHasWebPages

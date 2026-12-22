@@ -99,6 +99,24 @@ html .cardScalable, html .cardImageContainer, html .cardOverlayContainer {
 }
 html .cardScalable {box-shadow:0 5px 16px #0003}
 html .cardBox:focus-within .cardScalable {outline:3px solid {{accent}}}
+html #indexPage .homeSectionsContainer {padding-top:.5em}
+html #indexPage .verticalSection {margin-bottom:1.7em}
+html #indexPage .sectionTitleContainer {margin-bottom:.4em}
+html #indexPage .sectionTitle {font-size:1.3em;font-weight:700}
+html .cardText {color:#f3f6ff}
+html .cardText-first {font-weight:600}
+html .cardText-secondary {color:#a3a8c7 !important;font-size:.88em}
+html .cardFooter {padding-top:.35em}
+html .itemProgressBar {height:4px !important;border-radius:4px;overflow:hidden;background:#ffffff26 !important}
+html .defaultCardBackground {background:linear-gradient(135deg,{{from}}55,{{mid}}44 60%,{{to}}33) !important;color:#f8fafc}
+html .emby-scrollbuttons-button {
+  background:{{surface}}d9 !important;border:1px solid #ffffff1f !important;border-radius:50% !important;
+  backdrop-filter:blur(10px);box-shadow:0 6px 18px #0006;
+}
+html .emby-scrollbuttons-button:hover {color:{{accent}} !important;border-color:{{accent}}66 !important}
+html header.MuiAppBar-root .MuiStack-root > a[aria-current="page"] {
+  background:{{mid}}33 !important;color:#fff !important;border-radius:999px;box-shadow:inset 0 0 0 1px {{accent}}55;
+}
 html .itemProgressBarForeground, html .button-submit, html .btnPlay.raised,
 html .mdl-slider-background-lower, html .countIndicator, html .playedIndicator {
   background:{{brand}} !important;color:{{onBrand}} !important;
@@ -124,7 +142,9 @@ html #loginPage .raised.cancel {
 }
 html #loginPage .raised.cancel:hover {background:{{accent}}24 !important}
 html .inputLabelFocused {color:{{accent}} !important}
-html .MuiAppBar-root img[src*="icon-transparent"] {content:var(--maarfin-icon)}
+html .MuiAppBar-root img[src*="icon-transparent"] {
+  content:var(--maarfin-wordmark);width:auto !important;height:1.9em !important;max-width:9.5em !important;max-height:none !important;object-fit:contain;
+}
 html .mf-web-panel {
   background:linear-gradient(145deg,{{surface}},{{bg}}) !important;border-color:{{accent}}55 !important;
   box-shadow:0 24px 70px #0008 !important;
@@ -143,7 +163,8 @@ html #mfRenewal {background:linear-gradient(150deg,{{surface}},{{bg}}) !importan
 html #mfRenewal .mf-renew {background:var(--maarfin-brand) !important;color:{{onBrand}} !important;border:0 !important}
 @media(max-width:620px) {
   html .mf-member-badge {font-size:0 !important;gap:0;padding:6px !important}
-  html .skinHeader .pageTitleWithLogo.pageTitleWithDefaultLogo {background-image:var(--maarfin-icon) !important;width:1.65em !important}
+  html .skinHeader .pageTitleWithDefaultLogo {width:5em !important}
+  html .MuiAppBar-root img[src*="icon-transparent"] {height:1.6em !important;max-width:7.5em !important}
   html .skinHeader .headerRight .headerButton {margin-inline:0}
   html .mainDrawer-scrollContainer::before {max-width:130px}
 }
@@ -418,54 +439,235 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     if (hubTab === 'account') accountView();
     else if (hubTab === 'search') searchView();
   }
+  const field = (item, name) => item?.[name] ?? item?.[name[0].toLowerCase() + name.slice(1)];
+  const when = value => value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleDateString() : '';
+  const words = value => String(value || '').replaceAll('_', ' ');
+  const muted = '#a3a8c7';
+  function infoList(target, rows) {
+    const list = node('dl');
+    list.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0';
+    for (const [label, value, capitalize] of rows) {
+      if (value === '' || value == null) continue;
+      const term = node('dt', label);
+      term.style.color = muted;
+      const text = node('dd', String(value));
+      text.style.cssText = 'margin:0;font-weight:600;overflow-wrap:anywhere' + (capitalize ? ';text-transform:capitalize' : '');
+      list.append(term, text);
+    }
+    target.append(list);
+    return list;
+  }
+  const capital = value => words(value).replace(/^./, letter => letter.toUpperCase());
+  function pill(text, color, keepCase = false) {
+    const tag = node('span', keepCase ? text : capital(text));
+    tag.style.cssText = 'display:inline-block;padding:2px 10px;border-radius:999px;font:700 12px/1.6 "Plus Jakarta Sans",system-ui;' +
+      'background:' + color + '26;color:' + color + ';border:1px solid ' + color + '55';
+    return tag;
+  }
+  function profileHeader(target, info, me) {
+    const head = node('div');
+    head.style.cssText = 'display:flex;align-items:center;gap:14px;margin:14px 0';
+    const avatar = node('div', (info.username || '?').slice(0, 1).toUpperCase());
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.style.cssText = 'flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;' +
+      'font:800 23px "Plus Jakarta Sans",system-ui;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed,#ec4899) center/cover;' +
+      'box-shadow:0 0 0 2px #ffffff26,0 8px 24px -8px #7c3aed';
+    const text = node('div');
+    text.style.minWidth = '0';
+    const name = node('strong', info.username);
+    name.style.cssText = 'display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere';
+    const email = node('div', info.email);
+    email.style.cssText = 'color:' + muted + ';font-size:13px;overflow-wrap:anywhere';
+    const tags = node('div');
+    tags.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+    const tone = { active: '#34d399', expired: '#f472b6', inactive: '#fbbf24' }[info.status] || muted;
+    tags.append(pill(words(bridge.plan || 'member'), '#a78bfa'), pill(info.status, tone));
+    if (info.discord) tags.append(pill('Discord: ' + info.discord, '#60a5fa', true));
+    text.append(name, email, tags);
+    head.append(avatar, text);
+    target.append(head);
+    const alive = sectionGuard(head);
+    const api = window.ApiClient;
+    me.then(user => {
+      const tag = field(user, 'PrimaryImageTag');
+      if (!alive() || !tag) return;
+      avatar.textContent = '';
+      avatar.style.backgroundImage = 'url("' + api.getUrl('Users/' + api.getCurrentUserId() + '/Images/Primary', { tag, maxWidth: 116, quality: 90 }) + '")';
+    }).catch(() => {});
+  }
+  function renewalBar(target) {
+    const remaining = Date.parse(bridge.expiry) - Date.now();
+    const daysLeft = Math.ceil(remaining / day);
+    if (!(remaining > 0 && daysLeft <= 7)) return;
+    const bar = node('div');
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid #f472b666;background:linear-gradient(120deg,#7c3aed33,#ec489933);font-weight:600';
+    const renew = button('Renew now', () => visit('/member/upgrade'));
+    renew.className = 'mf-renew';
+    renew.style.cssText += ';margin:0;background:linear-gradient(135deg,#2563eb,#7c3aed,#ec4899);border:0';
+    bar.append(node('span', daysLeft === 1 ? 'Your membership ends tomorrow.' : 'Your membership ends in ' + daysLeft + ' days.'), renew);
+    target.append(bar);
+  }
+  function membershipProgress(target, info) {
+    const end = Date.parse(bridge.expiry);
+    const start = Date.parse(info.periodStart);
+    if (!(end > start)) return;
+    const total = Math.max(1, Math.round((end - start) / day));
+    const left = Math.max(0, Math.ceil((end - Date.now()) / day));
+    const done = Math.min(100, Math.max(0, (Date.now() - start) / (end - start) * 100));
+    const wrap = node('div');
+    wrap.style.cssText = 'margin:0 0 14px';
+    const top = node('div');
+    top.style.cssText = 'display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:6px';
+    const title = node('span', 'Membership period');
+    title.style.color = muted;
+    top.append(title, node('strong', left + ' of ' + total + ' days left'));
+    const track = node('div');
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-label', 'Membership period used');
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', '100');
+    track.setAttribute('aria-valuenow', String(Math.round(done)));
+    track.style.cssText = 'height:8px;border-radius:8px;background:#ffffff1a;overflow:hidden';
+    const fill = node('div');
+    fill.style.cssText = 'height:100%;width:' + done.toFixed(1) + '%;border-radius:8px;background:' +
+      (left <= 7 ? 'linear-gradient(90deg,#7c3aed,#ec4899)' : 'linear-gradient(90deg,#2563eb,#7c3aed)');
+    track.append(fill);
+    const dates = node('div');
+    dates.style.cssText = 'display:flex;justify-content:space-between;font-size:12px;color:' + muted + ';margin-top:4px';
+    dates.append(node('span', when(start)), node('span', when(end)));
+    wrap.append(top, track, dates);
+    target.append(wrap);
+  }
+  function statTiles(target) {
+    const grid = node('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:0 0 14px';
+    const tile = label => {
+      const box = node('div');
+      box.style.cssText = 'padding:12px;border:1px solid #ffffff1f;border-radius:12px;background:linear-gradient(160deg,#ffffff0d,#ffffff05)';
+      const value = node('strong', '...');
+      value.style.cssText = 'display:block;font-size:22px;line-height:1.2';
+      const name = node('span', label);
+      name.style.cssText = 'color:' + muted + ';font-size:12px';
+      box.append(value, name);
+      grid.append(box);
+      return value;
+    };
+    const tiles = { movies: tile('Movies watched'), episodes: tile('Episodes watched'), hours: tile('Hours this month'), favorites: tile('Favorites') };
+    target.append(grid);
+    const alive = sectionGuard(grid);
+    const api = window.ApiClient;
+    const count = query => api.getJSON(api.getUrl('Items', { UserId: api.getCurrentUserId(), Recursive: true, Limit: 0,
+      EnableTotalRecordCount: true, EnableImages: false, ...query })).then(result => field(result, 'TotalRecordCount') ?? 0);
+    const show = (el, promise) => promise.then(n => { if (alive()) el.textContent = Number(n).toLocaleString(); })
+      .catch(() => { if (alive()) el.textContent = '-'; });
+    show(tiles.movies, count({ IncludeItemTypes: 'Movie', Filters: 'IsPlayed' }));
+    show(tiles.episodes, count({ IncludeItemTypes: 'Episode', Filters: 'IsPlayed' }));
+    show(tiles.favorites, count({ IncludeItemTypes: 'Movie,Series,Episode,MusicAlbum,Audio', Filters: 'IsFavorite' }));
+    return tiles;
+  }
+  function membershipDetails(box, info) {
+    const remaining = Date.parse(bridge.expiry) - Date.now();
+    const login = when(info.lastLogin);
+    infoList(box, [
+      ['Plan', words(bridge.plan || 'member'), true],
+      ['Status', info.status, true],
+      ['Expires', bridge.expiry ? when(bridge.expiry) + (remaining > 0 ? ' (' + Math.ceil(remaining / day) + ' days left)' : '') : ''],
+      ['Payment', info.paymentStatus && info.paymentStatus !== 'not_required' ? words(info.paymentStatus) : '', true],
+      ['Member since', when(info.since)],
+      ['Last sign-in', login ? login + (info.lastLoginPlatform ? ' on ' + (info.lastLoginPlatform === 'mobile' ? 'the app' : 'the website') : '') : ''],
+    ]);
+    const history = info.history || [];
+    if (!history.length) return;
+    const title = node('div', 'Recent changes');
+    title.style.cssText = 'margin:12px 0 4px;color:' + muted + ';font-size:13px';
+    box.append(title);
+    for (const entry of history) {
+      const row = node('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #ffffff14';
+      const change = entry.from === entry.to ? capital(entry.to) + ' renewed' : capital(entry.from) + ' to ' + words(entry.to);
+      const label = node('span', (entry.type === 'prepaid_redemption' ? 'Code redeemed: ' + change.replace(/^./, c => c.toLowerCase()) : change));
+      const date = node('span', when(entry.at));
+      date.style.cssText = 'color:' + muted + ';white-space:nowrap';
+      row.append(label, date);
+      box.append(row);
+    }
+  }
+  async function accessDetails(box, me) {
+    const alive = sectionGuard(box);
+    const api = window.ApiClient;
+    const used = (count, limit) => (count ?? 0) + (limit > 0 ? ' of ' + limit : '');
+    const [user, views] = await Promise.all([me.catch(() => ({})),
+      api.getJSON(api.getUrl('UserViews', { userId: api.getCurrentUserId() })).then(result => field(result, 'Items') || []).catch(() => null)]);
+    if (!alive()) return;
+    const policy = field(user, 'Policy') || {};
+    const downloads = field(policy, 'EnableContentDownloading');
+    const rating = field(policy, 'MaxParentalRating');
+    const names = (views || []).map(view => field(view, 'Name')).filter(Boolean);
+    box.lastChild.remove();
+    infoList(box, [
+      ['Streams', usage ? used(usage.playing, usage.streams) : ''],
+      ['Devices', usage ? used(usage.activeDevices, usage.devices) : ''],
+      ['Sessions', usage ? used(usage.activeSessions, field(policy, 'MaxActiveSessions') || usage.sessionLimit) : ''],
+      ['Libraries', views ? names.length + (names.length ? ' (' + names.slice(0, 4).join(', ') + (names.length > 4 ? ', ...' : '') + ')' : '') : ''],
+      ['Downloads', downloads === undefined ? '' : downloads ? 'Included' : 'Not included'],
+      ['Parental limit', rating == null ? '' : 'Rating level ' + rating],
+      ['Last Jellyfin sign-in', when(field(user, 'LastLoginDate'))],
+    ]);
+  }
+  function referralDetails(box, info) {
+    box.lastChild.remove();
+    const code = node('div');
+    code.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap';
+    const value = node('code', info.referralCode);
+    value.style.cssText = 'padding:6px 10px;border-radius:8px;background:#ffffff12;font:700 15px ui-monospace,monospace;letter-spacing:.08em';
+    const copy = button('Copy code', async () => {
+      try { await navigator.clipboard.writeText(info.referralCode); copy.textContent = 'Copied'; }
+      catch { copy.textContent = 'Select and copy the code'; }
+    });
+    copy.style.margin = '0';
+    code.append(value, copy);
+    box.append(code);
+    const joined = info.referrals === 1 ? '1 friend joined with your code.' : info.referrals + ' friends joined with your code.';
+    box.append(node('p', joined + (info.referralBonusDays > 0 ? ' Each one adds ' + info.referralBonusDays + ' days to your membership.' : '')));
+    box.append(button('Invite friends', () => visit('/member/referral')));
+  }
+  function supportDetails(box, info) {
+    box.lastChild.remove();
+    const open = info.openTickets || 0;
+    box.append(node('p', open ? open + (open === 1 ? ' open support ticket.' : ' open support tickets.') : 'No open support tickets.'));
+    for (const request of (bridge.requests || []).slice(0, 5)) {
+      const row = node('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #ffffff14';
+      const state = node('span', words(request.status));
+      state.style.cssText = 'color:' + muted + ';text-transform:capitalize;white-space:nowrap';
+      row.append(node('span', request.title), state);
+      box.append(row);
+    }
+    box.append(button('Open support', () => visit('/member/support')));
+  }
   function accountView(target = hub) {
     const info = bridge.account;
     if (!bridge.linked || !info) target.append(node('p', 'Sign in on the website to link your Jellyfin account.'));
     else {
-      const when = value => value ? new Date(value).toLocaleDateString() : '';
-      const rows = [['Username', info.username], ['Email', info.email],
-        ['Plan', (bridge.plan || 'Member').replaceAll('_', ' ')], ['Status', info.status]];
-      const remaining = Date.parse(bridge.expiry) - Date.now();
-      if (bridge.expiry) rows.push(['Expires', when(bridge.expiry) +
-        (remaining > 0 ? ' (' + Math.ceil(remaining / day) + ' days left)' : '')]);
-      if (info.paymentStatus && info.paymentStatus !== 'not_required') rows.push(['Payment', info.paymentStatus]);
-      rows.push(['Member since', when(info.since)]);
-      if (usage) {
-        const used = (count, limit) => (count ?? 0) + (limit > 0 ? ' of ' + limit : '');
-        rows.push(['Streams', used(usage.playing, usage.streams)],
-          ['Devices', used(usage.activeDevices, usage.devices)],
-          ['Sessions', used(usage.activeSessions, usage.sessionLimit)]);
-      }
-      const list = node('dl');
-      list.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0;padding:14px;border:1px solid #ffffff1f;border-radius:12px;background:#ffffff08';
-      for (const [label, value] of rows) {
-        if (!value) continue;
-        const term = node('dt', label);
-        term.style.color = '#a3a8c7';
-        const text = node('dd', String(value).replaceAll('_', ' '));
-        text.style.cssText = 'margin:0;font-weight:600;text-transform:' + (['Plan', 'Status', 'Payment'].includes(label) ? 'capitalize' : 'none');
-        list.append(term, text);
-      }
-      const daysLeft = Math.ceil(remaining / day);
-      if (remaining > 0 && daysLeft <= 7) {
-        const bar = node('div');
-        bar.setAttribute('role', 'status');
-        bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid #f472b666;background:linear-gradient(120deg,#7c3aed33,#ec489933);font-weight:600';
-        const renew = button('Renew now', () => visit('/member/upgrade'));
-        renew.className = 'mf-renew';
-        renew.style.cssText += ';margin:0;background:linear-gradient(135deg,#2563eb,#7c3aed,#ec4899);border:0';
-        bar.append(node('span', daysLeft === 1 ? 'Your membership ends tomorrow.' :
-          'Your membership ends in ' + daysLeft + ' days.'), renew);
-        target.append(bar);
-      }
-      target.append(list);
-      const stats = section(target, 'Watching');
-      const devices = section(target, 'Signed-in devices');
-      watchStats(stats);
-      deviceList(devices);
+      const api = window.ApiClient;
+      const me = api.getJSON(api.getUrl('Users/' + api.getCurrentUserId()));
+      me.catch(() => {});
+      profileHeader(target, info, me);
+      renewalBar(target);
+      membershipProgress(target, info);
+      const tiles = statTiles(target);
+      const membership = section(target, 'Membership');
+      membership.lastChild.remove();
+      membershipDetails(membership, info);
+      accessDetails(section(target, 'Access'), me);
+      watchStats(section(target, 'Recently watched'), tiles.hours);
+      deviceList(section(target, 'Signed-in devices'));
+      if (info.referralCode) referralDetails(section(target, 'Referrals'), info);
+      supportDetails(section(target, 'Support'), info);
     }
     for (const [label, path] of [['Dashboard',''],['Renew or upgrade','/upgrade'],['Billing','/billing'],
-        ['Profile','/profile'],['Support','/support'],['Redeem code','/upgrade']])
+        ['Profile','/profile'],['Redeem code','/upgrade']])
       target.append(button(label, () => visit('/member' + path, label === 'Redeem code')));
     if (bridge.qr?.startsWith('data:image/png;base64,')) {
       const qr = node('details');
@@ -498,7 +700,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     const key = owner;
     return () => box.isConnected && key === identity();
   }
-  async function watchStats(box) {
+  async function watchStats(box, hoursTile) {
     const alive = sectionGuard(box);
     const api = window.ApiClient;
     try {
@@ -507,16 +709,15 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
         Limit: 50, Fields: 'UserData', EnableImages: false, EnableTotalRecordCount: false }));
       if (!alive()) return;
       const items = result.Items || result.items || [];
-      const field = (item, name) => item[name] ?? item[name[0].toLowerCase() + name.slice(1)];
-      const played = item => Date.parse(field(field(item, 'UserData') || {}, 'LastPlayedDate'));
+      const playedAt = item => field(field(item, 'UserData') || {}, 'LastPlayedDate');
       const start = new Date();
       start.setDate(1);
       start.setHours(0, 0, 0, 0);
-      const month = items.filter(item => played(item) >= start.getTime());
+      const month = items.filter(item => Date.parse(playedAt(item)) >= start.getTime());
       const hours = month.reduce((sum, item) => sum + (field(item, 'RunTimeTicks') || 0), 0) / 36e9;
+      if (hoursTile?.isConnected) hoursTile.textContent = String(Math.round(hours));
       box.lastChild.remove();
-      const summary = node('p', month.length ? (month.length >= items.length && items.length === 50 ? '50+' : month.length) +
-        ' titles this month, about ' + Math.round(hours) + ' h' : 'Nothing finished this month yet.');
+      const summary = node('p', month.length ? (month.length === 50 ? '50+' : month.length) + ' titles finished this month.' : 'Nothing finished this month yet.');
       summary.style.margin = '0 0 6px';
       box.append(summary);
       for (const item of items.slice(0, 5)) {
@@ -525,13 +726,17 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
         link.textContent = (series ? series + ' - ' : '') + field(item, 'Name');
         link.href = '#/details?id=' + encodeURIComponent(field(item, 'Id')) + '&serverId=' + encodeURIComponent(api.serverId?.() || '');
         link.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:6px 0;color:#edfafc;text-decoration:none;border-top:1px solid #ffffff14';
-        const time = node('span', ago(field(field(item, 'UserData') || {}, 'LastPlayedDate')));
-        time.style.cssText = 'color:#a3a8c7;white-space:nowrap';
+        const time = node('span', ago(playedAt(item)));
+        time.style.cssText = 'color:' + muted + ';white-space:nowrap';
         link.append(time);
         link.onclick = clearHub;
         box.append(link);
       }
-    } catch { if (alive()) box.lastChild.textContent = 'Watch history unavailable.'; }
+    } catch {
+      if (!alive()) return;
+      box.lastChild.textContent = 'Watch history unavailable.';
+      if (hoursTile?.isConnected) hoursTile.textContent = '-';
+    }
   }
   async function deviceList(box) {
     const alive = sectionGuard(box);

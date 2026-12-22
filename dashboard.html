@@ -145,6 +145,13 @@
         <button id="mfTabRemove" disabled>Remove Account tab</button>
       </div>
       <p id="mfTabStatus" aria-live="polite"></p>
+      <h3 style="margin-top:18px">Server logo (File Transformation)</h3>
+      <p>Replaces the Jellyfin logo with the full Maarfin logo in Jellyfin Web on the server, before any script loads. Also sets the browser tab icon. Needs the File Transformation plugin. Reload Jellyfin Web after changing it.</p>
+      <div class="actions" style="margin-top:10px">
+        <button id="mfLogoOn" disabled>Use Maarfin logo</button>
+        <button id="mfLogoOff" disabled>Use Jellyfin logo</button>
+      </div>
+      <p id="mfLogoStatus" aria-live="polite"></p>
     </details>
     <nav></nav>
   </section></div>
@@ -262,6 +269,24 @@ html .cardScalable, html .cardImageContainer, html .cardOverlayContainer {
 }
 html .cardScalable {box-shadow:0 5px 16px #0003}
 html .cardBox:focus-within .cardScalable {outline:3px solid {{accent}}}
+html #indexPage .homeSectionsContainer {padding-top:.5em}
+html #indexPage .verticalSection {margin-bottom:1.7em}
+html #indexPage .sectionTitleContainer {margin-bottom:.4em}
+html #indexPage .sectionTitle {font-size:1.3em;font-weight:700}
+html .cardText {color:#f3f6ff}
+html .cardText-first {font-weight:600}
+html .cardText-secondary {color:#a3a8c7 !important;font-size:.88em}
+html .cardFooter {padding-top:.35em}
+html .itemProgressBar {height:4px !important;border-radius:4px;overflow:hidden;background:#ffffff26 !important}
+html .defaultCardBackground {background:linear-gradient(135deg,{{from}}55,{{mid}}44 60%,{{to}}33) !important;color:#f8fafc}
+html .emby-scrollbuttons-button {
+  background:{{surface}}d9 !important;border:1px solid #ffffff1f !important;border-radius:50% !important;
+  backdrop-filter:blur(10px);box-shadow:0 6px 18px #0006;
+}
+html .emby-scrollbuttons-button:hover {color:{{accent}} !important;border-color:{{accent}}66 !important}
+html header.MuiAppBar-root .MuiStack-root > a[aria-current="page"] {
+  background:{{mid}}33 !important;color:#fff !important;border-radius:999px;box-shadow:inset 0 0 0 1px {{accent}}55;
+}
 html .itemProgressBarForeground, html .button-submit, html .btnPlay.raised,
 html .mdl-slider-background-lower, html .countIndicator, html .playedIndicator {
   background:{{brand}} !important;color:{{onBrand}} !important;
@@ -287,7 +312,9 @@ html #loginPage .raised.cancel {
 }
 html #loginPage .raised.cancel:hover {background:{{accent}}24 !important}
 html .inputLabelFocused {color:{{accent}} !important}
-html .MuiAppBar-root img[src*="icon-transparent"] {content:var(--maarfin-icon)}
+html .MuiAppBar-root img[src*="icon-transparent"] {
+  content:var(--maarfin-wordmark);width:auto !important;height:1.9em !important;max-width:9.5em !important;max-height:none !important;object-fit:contain;
+}
 html .mf-web-panel {
   background:linear-gradient(145deg,{{surface}},{{bg}}) !important;border-color:{{accent}}55 !important;
   box-shadow:0 24px 70px #0008 !important;
@@ -306,7 +333,8 @@ html #mfRenewal {background:linear-gradient(150deg,{{surface}},{{bg}}) !importan
 html #mfRenewal .mf-renew {background:var(--maarfin-brand) !important;color:{{onBrand}} !important;border:0 !important}
 @media(max-width:620px) {
   html .mf-member-badge {font-size:0 !important;gap:0;padding:6px !important}
-  html .skinHeader .pageTitleWithLogo.pageTitleWithDefaultLogo {background-image:var(--maarfin-icon) !important;width:1.65em !important}
+  html .skinHeader .pageTitleWithDefaultLogo {width:5em !important}
+  html .MuiAppBar-root img[src*="icon-transparent"] {height:1.6em !important;max-width:7.5em !important}
   html .skinHeader .headerRight .headerButton {margin-inline:0}
   html .mainDrawer-scrollContainer::before {max-width:130px}
 }
@@ -439,12 +467,33 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
           info.textContent = 'Could not read Custom Tabs settings. Check the Jellyfin log and reopen this panel.';
         }
       }
+      async function webLogo(state = '') {
+        const info = get('#mfLogoStatus');
+        const on = get('#mfLogoOn');
+        const off = get('#mfLogoOff');
+        on.disabled = off.disabled = true;
+        try {
+          const response = await ApiClient.ajax({ type: state ? 'POST' : 'GET', dataType: 'json',
+            url: ApiClient.getUrl('Maarfin/WebLogo' + (state ? '/' + state : '')) });
+          const available = response.available ?? response.Available;
+          const enabled = response.enabled ?? response.Enabled;
+          on.disabled = !available || enabled;
+          off.disabled = !enabled;
+          info.textContent = !available ? 'Install File Transformation and restart Jellyfin.' :
+            (enabled ? 'Maarfin logo is on.' : 'Jellyfin logo is shown.') + (state ? ' Reload Jellyfin Web to see the change.' : '');
+        } catch {
+          info.textContent = 'Could not reach the logo setting. Restart Jellyfin after installing File Transformation.';
+          on.disabled = false;
+        }
+      }
+      get('#mfLogoOn').onclick = () => webLogo('on');
+      get('#mfLogoOff').onclick = () => webLogo('off');
       get('#mfTabAdd').onclick = () => customTabs('add');
       get('#mfTabRemove').onclick = () => customTabs('remove');
       get('#mfInject').onclick = () => injector(palette.value);
       get('#mfUnregister').onclick = () => injector('off');
       get('#mfAppearance').ontoggle = async event => {
-        if (event.target.open) { await branding('read'); await injector(); await customTabs(); }
+        if (event.target.open) { await branding('read'); await injector(); await customTabs(); await webLogo(); }
         else stopPreview();
       };
       applyTheme.onclick = () => branding('apply');
