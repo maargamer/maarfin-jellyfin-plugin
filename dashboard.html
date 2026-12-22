@@ -284,6 +284,34 @@ html .emby-scrollbuttons-button {
   backdrop-filter:blur(10px);box-shadow:0 6px 18px #0006;
 }
 html .emby-scrollbuttons-button:hover {color:{{accent}} !important;border-color:{{accent}}66 !important}
+html,html body,html .skinBody {background-color:{{bg}} !important}
+html .headerTabs .emby-tabs-slider {gap:.35em;padding:.3em 0}
+html .headerTabs .emby-tab-button {
+  border:0 !important;border-radius:999px !important;padding:.55em 1.15em !important;background:transparent !important;
+  color:#cbd5e1 !important;font-weight:600;transition:background .15s ease,color .15s ease;
+}
+html .headerTabs .emby-tab-button:hover {background:#ffffff12 !important;color:#fff !important}
+html .headerTabs .emby-tab-button-active {background:{{mid}}33 !important;color:#fff !important;box-shadow:inset 0 0 0 1px {{accent}}55}
+html .headerTabs .emby-tab-button-active .emby-button-foreground {color:#fff}
+html .sectionTitleTextButton {text-decoration:none !important;color:#f8fafc !important;display:inline-flex !important;align-items:center;gap:.25em}
+html .sectionTitleTextButton .material-icons {color:{{accent}};transition:transform .2s ease}
+html .sectionTitleTextButton:hover .sectionTitle {color:{{accent}}}
+html .sectionTitleTextButton:hover .material-icons {transform:translateX(3px)}
+html .layout-desktop #indexPage .emby-scroller {
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 6em),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 6em),transparent);
+}
+html .layout-desktop #indexPage .emby-scroller:hover {-webkit-mask-image:none;mask-image:none}
+html .cardOverlayFab-primary {
+  background:{{brand}} !important;color:{{onBrand}} !important;border-radius:50% !important;
+  box-shadow:0 10px 28px -8px {{mid}} !important;transform:scale(.92);transition:transform .18s ease;
+}
+html .cardBox:hover .cardOverlayFab-primary {transform:scale(1)}
+html .cardOverlayContainer {background:linear-gradient(0deg,#0009,#0002 60%,transparent) !important;border-radius:14px}
+html #indexPage .smallBackdropCard .cardScalable {box-shadow:0 8px 22px -10px {{mid}}}
+html #indexPage .smallBackdropCard .cardText {font-weight:700}
+html #indexPage .smallBackdropCard .cardImageContainer::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,transparent 40%,{{bg}}99);pointer-events:none;
+}
 html header.MuiAppBar-root .MuiStack-root > a[aria-current="page"] {
   background:{{mid}}33 !important;color:#fff !important;border-radius:999px;box-shadow:inset 0 0 0 1px {{accent}}55;
 }

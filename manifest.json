@@ -13,7 +13,7 @@
         "targetAbi": "12.4.0.0",
         "changelog": "Fuller Account view with profile, membership progress, stats, access, referrals and support. Full Maarfin logo in Jellyfin Web through File Transformation.",
         "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.2.0/Maarfin-2.2.0-jf12.zip",
-        "checksum": "14dde048f5a3c0666335e00fcba672d0",
+        "checksum": "b867404cfce7961cf292ced628afa4ba",
         "timestamp": "2026-12-22T00:17:23.947Z"
       },
       {
@@ -21,7 +21,7 @@
         "targetAbi": "10.11.5.0",
         "changelog": "Fuller Account view with profile, membership progress, stats, access, referrals and support. Full Maarfin logo in Jellyfin Web through File Transformation.",
         "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.2.0/Maarfin-2.2.0.zip",
-        "checksum": "251af7befbf90c7d1ab27a5274742a1f",
+        "checksum": "c13f68be25042084feb651471056e2fe",
         "timestamp": "2026-12-22T00:17:23.977Z"
       },
       {

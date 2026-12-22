@@ -126,6 +126,7 @@
     if (header && (!bridge || has('notifications')) && bell.parentNode !== header) header.prepend(bell);
     mountBridge(header);
     mountAccountTabs();
+    mountHomeHero();
     if (pending || Date.now() - last < (bridge?.expired ? 10000 : 60000)) return;
     const api = window.ApiClient;
     const user = api.getCurrentUserId();
