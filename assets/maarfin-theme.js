@@ -391,62 +391,28 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       previousIcons.clear();
     }
   }
-  if (typeof window !== 'undefined' && !window.__maarfinBell) {
+  if (typeof window !== 'undefined' && !window.__maarfinMembership) {
     if (document.head) setMaarfinBrand(true);
     else document.addEventListener('DOMContentLoaded', () => setMaarfinBrand(true), { once:true });
   }
 
-  // Only the signed-in Jellyfin client requests this user's notifications.
-  if (typeof window === 'undefined' || window.__maarfinBell) return;
-  window.__maarfinBell = true;
+  // The server decides expiry after applying the membership grace period.
+  if (typeof window === 'undefined' || window.__maarfinMembership) return;
+  window.__maarfinMembership = true;
   const day = 86400000;
   const node = (tag, text) => {
     const el = document.createElement(tag);
     if (text) el.textContent = text;
     return el;
   };
-  const bell = node('button');
-  bell.type = 'button';
-  bell.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;margin:18px 0 8px;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff0d;color:white;font:600 14px system-ui;cursor:pointer';
-  bell.setAttribute('aria-label', 'Maarfin notifications');
-  bell.setAttribute('aria-expanded', 'false');
-  const icon = node('span');
-  icon.className = 'material-icons notifications';
-  const badge = node('span');
-  badge.style.cssText = 'margin-left:auto;text-align:center;padding:0 4px;font:700 11px/18px system-ui;color:#fff;background:linear-gradient(135deg,#7c3aed,#ec4899);box-shadow:0 0 10px #ec489980;border-radius:20px;min-width:18px';
-  icon.setAttribute('aria-hidden', 'true');
-  bell.append(icon, node('span', 'Notifications'), badge);
-  const panel = node('section');
-  panel.className = 'mf-web-panel';
-  panel.setAttribute('aria-label', 'Notifications');
-  panel.style.cssText = 'position:fixed;top:calc(4.5rem + env(safe-area-inset-top));right:12px;width:min(365px,calc(100vw - 24px));max-height:70vh;overflow:auto;box-sizing:border-box;padding:18px;border:1px solid #a78bfa38;border-radius:18px;background:radial-gradient(ellipse at 0 0,#2563eb26,transparent 60%),#0f0f2a;color:#f4f4ff;box-shadow:0 20px 60px #000b,0 0 40px -20px #7c3aed;z-index:1100;font:14px/1.5 "Plus Jakarta Sans",system-ui;overflow-wrap:anywhere';
-  const toast = node('button');
+  let owner = '', last = 0, pending = false;
+  function identity() {
+    const api = window.ApiClient;
+    const user = api?.getCurrentUserId?.();
+    return user ? api.getUrl('Maarfin/Usage') + ':' + user : '';
+  }
   let bridge = null;
   let usage = null;
-  let loginUrl = '';
-  let retryLogin = 0;
-  async function loginRenewal() {
-    const forms = document.querySelectorAll('#loginPage .manualLoginForm, #loginPage .visualLoginForm');
-    const api = window.ApiClient;
-    if (!forms.length || !api?.getUrl) return;
-    if (!loginUrl && Date.now() > retryLogin) {
-      retryLogin = Date.now() + 60000;
-      try {
-        const info = await api.getJSON(api.getUrl('Maarfin/Bridge/Renewal'));
-        const url = new URL(info.url || info.Url);
-        if (['https:', 'http:'].includes(url.protocol)) loginUrl = url.href;
-      } catch { return; }
-    }
-    if (!loginUrl) return;
-    for (const form of forms) {
-      if (form.querySelector('.mfRenewLink')) continue;
-      const link = node('a', 'Membership expired? Renew on Maarfin');
-      link.className = 'mfRenewLink';
-      link.href = loginUrl;
-      link.style.cssText = 'display:block;text-align:center;padding:12px;color:#c4b5fd;font-weight:600';
-      form.append(link);
-    }
-  }
   let revision = 0;
   let typing;
   const launcher = node('button');
@@ -457,15 +423,10 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
   launcher.style.cssText = 'position:relative;display:grid;place-items:center;flex:none;width:38px;height:38px;margin:0 7px;padding:2px;border:0;border-radius:50%;background:linear-gradient(130deg,#448aff,#9952ff,#f045ac);color:white;cursor:pointer';
   const face = node('span','M');
   face.style.cssText = 'display:grid;place-items:center;background:#292345;border-radius:50%;width:100%;height:100%;overflow:hidden;font:bold 13px system-ui';
-  const counter = node('span');
-  counter.hidden = true;
-  counter.style.cssText = 'position:absolute;top:-5px;right:-6px;background:#dc2779;border:2px solid #13122c;border-radius:16px;min-width:17px;padding:0 2px;color:white;font:700 11px/17px system-ui';
-  launcher.append(face,counter);
+  launcher.append(face);
   let profileName = '', profileRefresh = 0;
-  function showCount(count) {
-    counter.hidden = !count;
-    counter.textContent = count > 99 ? '99+' : String(count);
-    launcher.setAttribute('aria-label',(profileName || 'Maarfin') + ' profile menu' + (count ? ', ' + count + ' unread notifications' : ''));
+  function labelProfile() {
+    launcher.setAttribute('aria-label', (profileName || 'Maarfin') + ' profile menu');
   }
   async function loadProfile() {
     if (Date.now() < profileRefresh) return;
@@ -477,7 +438,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       profileName = field(user,'Name') || 'Maarfin';
       const initials = profileName.trim().split(/\s+/).slice(0,2).map(part => Array.from(part)[0]).join('').toUpperCase();
       face.textContent = initials || 'M';
-      showCount(Number(badge.textContent) || 0);
+      labelProfile();
       const tag = field(user,'PrimaryImageTag');
       if (!tag) return;
       const photo = node('img');
@@ -509,7 +470,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
   });
   const hub = node('section');
   hub.className = 'mf-web-panel';
-  hub.style.cssText = panel.style.cssText;
+  hub.style.cssText = 'position:fixed;top:calc(4.5rem + env(safe-area-inset-top));right:12px;width:min(365px,calc(100vw - 24px));max-height:70vh;overflow:auto;box-sizing:border-box;padding:18px;border:1px solid #a78bfa38;border-radius:18px;background:radial-gradient(ellipse at 0 0,#2563eb26,transparent 60%),#0f0f2a;color:#f4f4ff;box-shadow:0 20px 60px #000b,0 0 40px -20px #7c3aed;z-index:1100;font:14px/1.5 "Plus Jakarta Sans",system-ui;overflow-wrap:anywhere';
   hub.setAttribute('aria-label', 'Maarfin account and search');
   const controls = 'background:#ffffff0d;border:1px solid #ffffff1f;border-radius:10px;color:white;font:600 14px "Plus Jakarta Sans",system-ui;margin:4px 5px 4px 0;padding:10px;cursor:pointer';
   const has = feature => bridge?.features?.includes(feature);
@@ -555,8 +516,6 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     document.querySelectorAll('video,audio').forEach(player => player.pause());
     if (renewal.open) return;
     clearHub();
-    close();
-    toast.remove();
     const logo = node('img');
     logo.src = wordmark;
     logo.alt = 'Maarfin';
@@ -604,8 +563,6 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
   function openHub() {
     if (hub.isConnected) return clearHub();
     if (!owner || owner !== identity()) return;
-    close();
-    toast.remove();
     launcher.setAttribute('aria-expanded', 'true');
     document.body.append(hub);
     renderHub();
@@ -619,7 +576,6 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     const exit = button('Close', clearHub);
     exit.style.float = 'right';
     hub.replaceChildren(exit, heading);
-    if (!bridge || has('notifications')) hub.append(bell);
     const tabs = [];
     if (has('portal')) tabs.push(['account', 'Account']);
     if (has('search') || has('requests')) tabs.push(['search', has('search') ? 'Search' : 'Request']);
@@ -698,19 +654,6 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       avatar.textContent = '';
       avatar.style.backgroundImage = 'url("' + api.getUrl('Users/' + api.getCurrentUserId() + '/Images/Primary', { tag, maxWidth: 116, quality: 90 }) + '")';
     }).catch(() => {});
-  }
-  function renewalBar(target) {
-    const remaining = Date.parse(bridge.expiry) - Date.now();
-    const daysLeft = Math.ceil(remaining / day);
-    if (!(remaining > 0 && daysLeft <= 7)) return;
-    const bar = node('div');
-    bar.setAttribute('role', 'status');
-    bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid #f472b666;background:linear-gradient(120deg,#7c3aed33,#ec489933);font-weight:600';
-    const renew = button('Renew now', () => visit('/member/upgrade'));
-    renew.className = 'mf-renew';
-    renew.style.cssText += ';margin:0;background:linear-gradient(135deg,#2563eb,#7c3aed,#ec4899);border:0';
-    bar.append(node('span', daysLeft === 1 ? 'Your membership ends within 24 hours.' : 'Your membership ends in ' + daysLeft + ' days.'), renew);
-    target.append(bar);
   }
   function membershipProgress(target, info) {
     const end = Date.parse(bridge.expiry);
@@ -863,7 +806,6 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       me.catch(() => {});
       profileHeader(card, info, me);
       membershipProgress(card, info);
-      renewalBar(card);
     } else {
       card.append(node('p', 'Sign in on the Maarfin website to link your Jellyfin account.'));
     }
@@ -1121,11 +1063,10 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
   function mountBridge(header) {
     if (bridge) setMaarfinBrand(has('branding'));
     if (!header) return;
-    if (!bridge || has('notifications') || has('portal') || has('search') || has('requests')) {
+    if (!bridge || has('portal') || has('search') || has('requests')) {
       loadProfile();
       if (launcher.parentNode !== header) header.prepend(launcher);
     } else { launcher.remove(); clearHub(); }
-    if (bridge && !has('notifications')) { bell.remove(); close(); toast.remove(); showCount(0); badge.textContent = ''; }
   }
   // Home spotlight: a rotating banner of recently added movies and series above the home rows.
   const heroStyle = node('style');
@@ -1137,8 +1078,6 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
 .mf-hero-slide.is-active{opacity:1}
 .mf-hero::before{content:"";z-index:-1;background:linear-gradient(90deg,#070719 0%,#070719ea 20%,#0707198a 43%,transparent 73%),linear-gradient(0deg,#070719 0%,#07071980 27%,transparent 60%)}
 .mf-hero-body{position:absolute;left:3.25%;bottom:32px;width:min(590px,62%);max-height:calc(100% - 50px);overflow:auto;scrollbar-width:thin}
-.mf-hero-kicker{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#c4b5fd}
-.mf-hero-kicker:before{content:"";width:22px;height:3px;border-radius:4px;background:linear-gradient(105deg,#2558fc,#793bf0,#ed419b)}
 .mf-hero-brand{display:flex;align-items:center;margin:15px 0}
 .mf-hero-logo{width:auto;height:auto;max-width:min(310px,95%);max-height:94px;object-fit:contain;object-position:left center;filter:drop-shadow(0 4px 10px #0005)}
 .mf-hero-title{font:850 clamp(28px,3.5vw,46px)/1.04 system-ui;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
@@ -1173,7 +1112,6 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
 .mf-hero{height:350px}
 .mf-hero-brand{margin:10px 0}
 .mf-hero-logo{max-width:72%;max-height:72px}
-.mf-hero-kicker{font-size:12px}
 .mf-hero-overview{font-size:14px;margin:8px 0 0}
 .mf-hero-meta{font-size:13px}
 .mf-hero-actions{gap:8px;margin-top:14px}
@@ -1181,7 +1119,21 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
 .mf-hero-tools{right:50%;transform:translateX(50%)}
 }
 @media(hover:none){.mf-hero-tools>button{opacity:1}}
-@media(prefers-reduced-motion:reduce){.mf-hero-slide,.mf-hero-dots button:after{transition:none}}
+/* Motion: the active backdrop slowly zooms and drifts, alternating direction; the text rises in on each slide. */
+.mf-hero-slide{transform-origin:60% 40%;will-change:transform,opacity}
+.mf-hero-slide.is-active{animation:mf-hero-drift 16s ease-out both}
+.mf-hero-slide:nth-child(even).is-active{animation-name:mf-hero-drift-alt}
+@keyframes mf-hero-drift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(-2%,-1.5%,0)}}
+@keyframes mf-hero-drift-alt{from{transform:scale(1.12) translate3d(-2%,1%,0)}to{transform:scale(1.03) translate3d(1%,0,0)}}
+.mf-hero-body>*{animation:mf-hero-rise .7s cubic-bezier(.2,.7,.2,1) both}
+.mf-hero-body>:nth-child(2){animation-delay:.08s}
+.mf-hero-body>:nth-child(3){animation-delay:.16s}
+.mf-hero-body>:nth-child(4){animation-delay:.24s}
+.mf-hero-body>:nth-child(n+5){animation-delay:.32s}
+@keyframes mf-hero-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mf-hero-dots button[aria-current=true]:after{animation:mf-hero-glow 2.4s ease-in-out infinite alternate}
+@keyframes mf-hero-glow{from{box-shadow:0 0 0 #ec409b00}to{box-shadow:0 0 10px #ec409b99}}
+@media(prefers-reduced-motion:reduce){.mf-hero-slide,.mf-hero-dots button:after{transition:none}.mf-hero-slide.is-active,.mf-hero-body>*,.mf-hero-dots button[aria-current=true]:after{animation:none}}
 `;
   let heroPaused=false;
   let heroItems = null, heroOwner = '', heroLoaded = 0, heroLoading = false, heroTimer = 0;
@@ -1268,12 +1220,16 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     const show = next => {
       index = (next + items.length) % items.length;
       const item = items[index];
-      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index));
+      slides.forEach((slide, i) => {
+        const on = i === index;
+        // Keep the outgoing backdrop at its current zoom while it fades, instead of jumping back.
+        if (!on && slide.classList.contains('is-active')) slide.style.transform = getComputedStyle(slide).transform;
+        if (on) slide.style.transform = '';
+        slide.classList.toggle('is-active', on);
+      });
       [...dots.children].forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
       const details = '#/details?id=' + encodeURIComponent(field(item, 'Id')) + '&serverId=' + encodeURIComponent(api.serverId?.() || '');
-      const kicker = node('div', field(item, 'Type') === 'Series' ? 'New series' : 'New on Maarfin');
-      kicker.className = 'mf-hero-kicker';
-      body.replaceChildren(kicker);
+      body.replaceChildren();
       const brand = node('div');
       brand.className = 'mf-hero-brand';
       body.append(brand);
@@ -1583,127 +1539,7 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
     }).catch(() => { state.retry = Date.now()+60000; });
   }
 
-  toast.style.cssText = 'position:fixed;right:12px;bottom:5rem;max-width:calc(100vw - 24px);z-index:1100;border:1px solid #a78bfa66;background:linear-gradient(135deg,#1e1b4b,#3b0764);color:white;border-radius:14px;padding:14px;font:600 14px "Plus Jakarta Sans",system-ui;box-shadow:0 12px 30px -10px #7c3aed;cursor:pointer';
-  toast.setAttribute('aria-live', 'polite');
-  let owner = '', entries = [], read = new Set(), last = 0, pending = false, hideTimer;
-  let error = '';
-  function identity() {
-    const api = window.ApiClient;
-    const user = api?.getCurrentUserId?.();
-    return user ? api.getUrl('Maarfin/Notifications') + ':' + user : '';
-  }
-  function close() {
-    panel.remove();
-    bell.setAttribute('aria-expanded', 'false');
-  }
-  let feedReady = false;
-  let unreadOnly = false;
-  function saveRead() {
-    try { localStorage.setItem('mf.read:' + owner, JSON.stringify([...read].slice(-150))); } catch {}
-    toast.remove();
-    renderFeed();
-  }
-  function renderFeed() {
-    const unread = entries.filter(n => !read.has(n.id));
-    badge.textContent = unread.length || '';
-    badge.hidden = !unread.length;
-    showCount(unread.length);
-    bell.setAttribute('aria-label','Notifications, ' + unread.length + ' unread');
-    const active = panel.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
-    const heading = node('strong','Notifications');
-    heading.style.fontSize = '19px';
-    const back = button('Back', () => { close(); openHub(); bell.focus(); });
-    back.style.float = 'right';
-    back.dataset.focus = 'back';
-    const filters = node('div');
-    filters.style.cssText = 'display:flex;flex-wrap:wrap;margin:15px 0 6px';
-    for (const only of [false,true]) {
-      const tab = button(only ? 'Unread (' + unread.length + ')' : 'All', () => {
-        unreadOnly = only;
-        renderFeed();
-      });
-      tab.dataset.focus = String(only);
-      tab.setAttribute('aria-pressed',String(unreadOnly === only));
-      if (unreadOnly === only) tab.style.background = '#593bb3';
-      filters.append(tab);
-    }
-    const mark = button('Mark all read', () => {
-      entries.forEach(n => read.add(n.id));
-      saveRead();
-    });
-    mark.dataset.focus = 'all';
-    mark.disabled = !unread.length;
-    mark.style.opacity = mark.disabled ? '.5' : '1';
-    filters.append(mark);
-    panel.replaceChildren(back,heading,filters);
-    if (error) panel.append(node('p',error));
-    const visible = unreadOnly ? unread : entries;
-    if (!visible.length && !error) panel.append(!last || (pending && !entries.length && !feedReady)
-      ? placeholder('Loading notifications') : node('p','You are all caught up.'));
-    for (const n of visible) {
-      const fresh = !read.has(n.id);
-      const row = node('article');
-      row.style.cssText = 'border-radius:13px;padding:12px;margin-top:8px;white-space:pre-wrap;background:' + (fresh ? '#7757de24' : '#ffffff07');
-      const label = node('strong',n.title);
-      label.style.color = fresh ? '#ddd4ff' : '#abaac0';
-      if (fresh) {
-        const dot = node('span');
-        dot.style.cssText = 'display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#ff62b1';
-        label.prepend(dot);
-      }
-      const toggle = button(fresh ? 'Mark read' : 'Mark unread', () => {
-        if (fresh) read.add(n.id); else read.delete(n.id);
-        saveRead();
-      });
-      toggle.dataset.focus = 'notice-' + n.id;
-      toggle.style.cssText = 'background:none;border:0;padding:8px 0 0;color:#cbbaff;cursor:pointer;font:600 13px system-ui';
-      row.append(label,node('div',n.body),toggle);
-      if (n.path && bridge?.website) row.append(button('Open on Maarfin', () => {
-        read.add(n.id); saveRead(); visit(n.path);
-      }));
-      panel.append(row);
-    }
-    if (active) (Array.from(panel.querySelectorAll('button')).find(b => b.dataset.focus === active && !b.disabled) || filters.firstChild).focus({preventScroll:true});
-  }
-  function openFeed() {
-    if (!owner || owner !== identity()) return;
-    clearHub();
-    toast.remove();
-    unreadOnly = false;
-    document.body.append(panel);
-    bell.setAttribute('aria-expanded', 'true');
-    renderFeed();
-    panel.firstChild.focus({preventScroll:true});
-  }
-  bell.onclick = () => panel.isConnected ? close() : openFeed();
-  toast.onclick = openFeed;
-  document.addEventListener('pointerdown', e => {
-    if (!panel.contains(e.target) && !bell.contains(e.target)) close();
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.isConnected) { close(); launcher.focus(); } });
-  function memberEntries(feed) {
-    const list = (feed.notices || feed.Notices || []).map(n => ({
-      id: n.id || n.Id, title: 'Maintenance | ' + (n.title || n.Title), body: n.body || n.Body,
-      maintenanceAt: n.maintenanceAt || n.MaintenanceAt
-    }));
-    const expiry = feed.expiry || feed.Expiry;
-    const remaining = Date.parse(expiry) - Date.now();
-    const days = Math.ceil(remaining / day);
-    if (expiry && days <= 7 && remaining > 0) {
-      list.push({ id: 'renew-' + expiry + '-' + days, title: 'Membership reminder',
-        body: 'Your membership expires ' + new Date(expiry).toLocaleString() + '.' });
-    }
-    function warn(type, used, limit) {
-      if (limit > 0 && used >= limit) list.push({
-        id: type + '-' + limit + '-' + Math.floor(Date.now() / day),
-        title: type + ' limit reached', body: used + ' of ' + limit + ' in use. Close an unused session before starting another.'
-      });
-    }
-    warn('Stream', feed.playing ?? feed.Playing, feed.streams ?? feed.Streams);
-    warn('Device', feed.activeDevices ?? feed.ActiveDevices, feed.devices ?? feed.Devices);
-    warn('Session', feed.activeSessions ?? feed.ActiveSessions, feed.sessionLimit ?? feed.SessionLimit);
-    return list;
-  }
+
   async function poll() {
     const key = identity();
     if (key !== owner) {
@@ -1714,80 +1550,43 @@ html #MaarfinPage .mf button.primary {background:linear-gradient(135deg,{{from}}
       clearRenewal();
       clearHub();
       launcher.remove();
-      profileName = ''; profileRefresh = 0; face.textContent = 'M'; showCount(0);
-      feedReady = false; error = '';
-      close(); bell.remove(); toast.remove();
-      panel.replaceChildren();
-      badge.textContent = '';
-      badge.hidden = true;
-      bell.setAttribute('aria-label', 'Maarfin notifications');
-      entries = []; last = 0; error = '';
-      try { read = new Set(JSON.parse(localStorage.getItem('mf.read:' + key) || '[]')); }
-      catch { read = new Set(); }
+      profileName = ''; profileRefresh = 0; face.textContent = 'M'; labelProfile();
+      last = 0;
     }
     mountHomeHero();
     mountDetails();
-    if (!key && !document.hidden) loginRenewal();
     if (!key || document.hidden) return;
     const header = document.querySelector('.headerRight');
-
     mountBridge(header);
     mountAccountTabs();
-
     if (pending || Date.now() - last < (bridge?.expired ? 10000 : 60000)) return;
-    const api = window.ApiClient;
-    const user = api.getCurrentUserId();
     pending = true;
     last = Date.now();
     try {
-      const [personal, library, overview] = await Promise.allSettled([
-        api.getJSON(api.getUrl('Maarfin/Notifications')),
-        api.getJSON(api.getUrl('Items', { UserId: user, Recursive: true, IncludeItemTypes: 'Movie,Episode',
-          SortBy: 'DateCreated', SortOrder: 'Descending', Limit: 5, Fields: 'DateCreated', EnableImages: false })),
-        callBridge('Member/overview')
-      ]);
-      if (key !== owner || key !== identity()) return;
-      if (personal.status === 'fulfilled') usage = personal.value;
-      if (overview.value?.features) {
-        if (bridge && JSON.stringify(bridge.features) !== JSON.stringify(overview.value.features)) clearHub();
-        bridge = overview.value;
-        scheduleRenewal();
-        if (bridge.expired) { showRenewal(); return; }
-        if (renewal.open) {
-          clearRenewal();
-          location.reload();
-          return;
-        }
-        mountBridge(header);
-        mountAccountTabs();
-        if (!has('notifications')) return;
+      const overview = await callBridge('Member/overview');
+      if (key !== owner || key !== identity() || !overview?.features) return;
+      if (bridge && JSON.stringify(bridge.features) !== JSON.stringify(overview.features)) clearHub();
+      bridge = overview;
+      scheduleRenewal();
+      if (bridge.linked === true && bridge.expired === true) {
+        showRenewal();
+        return;
       }
-      if (bridge && !has('notifications')) return;
-      const next = personal.status === 'fulfilled' ? memberEntries(personal.value) : [];
-      for (const notice of next) {
-        const minutes = Math.ceil((Date.parse(notice.maintenanceAt) - Date.now()) / 60000);
-        if (minutes > 0) notice.body += '\nStarts in ' + Math.floor(minutes / 60) + ' h ' + minutes % 60 + ' min.';
+      if (renewal.open) {
+        clearRenewal();
+        location.reload();
+        return;
       }
-      if (bridge) next.push(...(bridge.updates || []));
-      error = personal.status === 'rejected' ? 'Maarfin notices unavailable.' : '';
-      if (library.status === 'rejected') error += ' Library updates unavailable.';
-      for (const item of library.value?.Items || library.value?.items || []) {
-        const added = Date.parse(item.DateCreated || item.dateCreated);
-        if (!(added > Date.now() - 7 * day)) continue;
-        const series = item.SeriesName || item.seriesName;
-        next.push({ id: 'new-' + (item.Id || item.id), title: 'Recently added',
-          body: (series ? series + ' - ' : '') + (item.Name || item.name) });
+      mountBridge(header);
+      mountAccountTabs();
+      // Keep usage figures in the account details, without generating alerts.
+      if (has('portal') && bridge.linked) {
+        const api = window.ApiClient;
+        const stats = await api.getJSON(api.getUrl('Maarfin/Usage'));
+        if (key === owner && key === identity()) usage = stats;
       }
-      const fresh = next.find(n => !read.has(n.id) && !entries.some(old => old.id === n.id));
-      entries = next;
-      feedReady = true;
-      renderFeed();
-      if (fresh && !panel.isConnected && !document.hidden) {
-        toast.textContent = fresh.title + ' | View notifications';
-        document.body.append(toast);
-        clearTimeout(hideTimer);
-        hideTimer = setTimeout(() => toast.remove(), 6000);
-      }
+    } catch {
+      // A network failure is never proof of expiry or renewal.
     } finally { pending = false; }
   }
   window.addEventListener('hashchange', poll);

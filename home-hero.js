@@ -8,8 +8,6 @@
 .mf-hero-slide.is-active{opacity:1}
 .mf-hero::before{content:"";z-index:-1;background:linear-gradient(90deg,#070719 0%,#070719ea 20%,#0707198a 43%,transparent 73%),linear-gradient(0deg,#070719 0%,#07071980 27%,transparent 60%)}
 .mf-hero-body{position:absolute;left:3.25%;bottom:32px;width:min(590px,62%);max-height:calc(100% - 50px);overflow:auto;scrollbar-width:thin}
-.mf-hero-kicker{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#c4b5fd}
-.mf-hero-kicker:before{content:"";width:22px;height:3px;border-radius:4px;background:linear-gradient(105deg,#2558fc,#793bf0,#ed419b)}
 .mf-hero-brand{display:flex;align-items:center;margin:15px 0}
 .mf-hero-logo{width:auto;height:auto;max-width:min(310px,95%);max-height:94px;object-fit:contain;object-position:left center;filter:drop-shadow(0 4px 10px #0005)}
 .mf-hero-title{font:850 clamp(28px,3.5vw,46px)/1.04 system-ui;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
@@ -44,7 +42,6 @@
 .mf-hero{height:350px}
 .mf-hero-brand{margin:10px 0}
 .mf-hero-logo{max-width:72%;max-height:72px}
-.mf-hero-kicker{font-size:12px}
 .mf-hero-overview{font-size:14px;margin:8px 0 0}
 .mf-hero-meta{font-size:13px}
 .mf-hero-actions{gap:8px;margin-top:14px}
@@ -52,7 +49,21 @@
 .mf-hero-tools{right:50%;transform:translateX(50%)}
 }
 @media(hover:none){.mf-hero-tools>button{opacity:1}}
-@media(prefers-reduced-motion:reduce){.mf-hero-slide,.mf-hero-dots button:after{transition:none}}
+/* Motion: the active backdrop slowly zooms and drifts, alternating direction; the text rises in on each slide. */
+.mf-hero-slide{transform-origin:60% 40%;will-change:transform,opacity}
+.mf-hero-slide.is-active{animation:mf-hero-drift 16s ease-out both}
+.mf-hero-slide:nth-child(even).is-active{animation-name:mf-hero-drift-alt}
+@keyframes mf-hero-drift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(-2%,-1.5%,0)}}
+@keyframes mf-hero-drift-alt{from{transform:scale(1.12) translate3d(-2%,1%,0)}to{transform:scale(1.03) translate3d(1%,0,0)}}
+.mf-hero-body>*{animation:mf-hero-rise .7s cubic-bezier(.2,.7,.2,1) both}
+.mf-hero-body>:nth-child(2){animation-delay:.08s}
+.mf-hero-body>:nth-child(3){animation-delay:.16s}
+.mf-hero-body>:nth-child(4){animation-delay:.24s}
+.mf-hero-body>:nth-child(n+5){animation-delay:.32s}
+@keyframes mf-hero-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mf-hero-dots button[aria-current=true]:after{animation:mf-hero-glow 2.4s ease-in-out infinite alternate}
+@keyframes mf-hero-glow{from{box-shadow:0 0 0 #ec409b00}to{box-shadow:0 0 10px #ec409b99}}
+@media(prefers-reduced-motion:reduce){.mf-hero-slide,.mf-hero-dots button:after{transition:none}.mf-hero-slide.is-active,.mf-hero-body>*,.mf-hero-dots button[aria-current=true]:after{animation:none}}
 `;
   let heroPaused=false;
   let heroItems = null, heroOwner = '', heroLoaded = 0, heroLoading = false, heroTimer = 0;
@@ -139,12 +150,16 @@
     const show = next => {
       index = (next + items.length) % items.length;
       const item = items[index];
-      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index));
+      slides.forEach((slide, i) => {
+        const on = i === index;
+        // Keep the outgoing backdrop at its current zoom while it fades, instead of jumping back.
+        if (!on && slide.classList.contains('is-active')) slide.style.transform = getComputedStyle(slide).transform;
+        if (on) slide.style.transform = '';
+        slide.classList.toggle('is-active', on);
+      });
       [...dots.children].forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
       const details = '#/details?id=' + encodeURIComponent(field(item, 'Id')) + '&serverId=' + encodeURIComponent(api.serverId?.() || '');
-      const kicker = node('div', field(item, 'Type') === 'Series' ? 'New series' : 'New on Maarfin');
-      kicker.className = 'mf-hero-kicker';
-      body.replaceChildren(kicker);
+      body.replaceChildren();
       const brand = node('div');
       brand.className = 'mf-hero-brand';
       body.append(brand);

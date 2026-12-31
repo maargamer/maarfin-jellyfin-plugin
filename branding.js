@@ -55,7 +55,7 @@
       previousIcons.clear();
     }
   }
-  if (typeof window !== 'undefined' && !window.__maarfinBell) {
+  if (typeof window !== 'undefined' && !window.__maarfinMembership) {
     if (document.head) setMaarfinBrand(true);
     else document.addEventListener('DOMContentLoaded', () => setMaarfinBrand(true), { once:true });
   }

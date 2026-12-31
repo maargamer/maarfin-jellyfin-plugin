@@ -1,5 +1,9 @@
 ﻿# Maarfin for Jellyfin 10.11.5 and 12.4.0
 
+## Membership expiry in 2.6.9
+
+Only signed-in members whose access has expired see the renewal prompt. The server applies the configured grace period. Account usage details remain available in the profile menu. Upgrade the plugin and reload Jellyfin Web to remove legacy alerts.
+
 ## Sign in from Maarfin
 
 Members click Open Jellyfin on the Maarfin dashboard, or the Jellyfin Client tile, and Jellyfin Web opens already signed in, without a Jellyfin password. Maarfin gives the browser a single-use link to /Maarfin/Sso on Jellyfin that expires after 60 seconds. The plugin checks the link with Maarfin using the plugin key and approves a Quick Connect request for the member's linked Jellyfin account. Only active members with a linked account can use it, and membership is checked again when the link is used.
@@ -24,7 +28,7 @@ Update the plugin, restart Jellyfin and refresh the Injector script.
 
 ## Account tab in 2.0.0
 
-The member menu next to the notification bell now has Account and Search tabs. Account shows the username, email, plan, status, expiry, payment status, member since and current stream, device and session use, followed by the portal links. It needs the portal feature and a uniquely linked member account.
+The member menu now has Account and Search tabs. Account shows the username, email, plan, status, expiry, payment status, member since and current stream, device and session use, followed by the portal links. It needs the portal feature and a uniquely linked member account.
 
 To show the same information as a home page tab, install [Custom Tabs](https://github.com/IAmParadox27/jellyfin-plugin-custom-tabs) and its File Transformation dependency and restart Jellyfin. In Maarfin open Jellyfin Web appearance and choose **Add Account tab** under Custom Tabs. Your other tabs are kept, and Remove Account tab takes only the Maarfin tab away. To add it by hand instead, create a tab titled Account with this HTML content:
 
@@ -61,30 +65,20 @@ Website renewal, prepaid codes and support remain available. Paid upgrades and s
 1. Deploy the updated server, including server/public and server/jellyfin-plugin. Install server dependencies with npm ci and restart Maarfin. The repository is served at /api/jellyfin-plugin/manifest.json.
 2. Update the Maarfin plugin for your Jellyfin version and restart Jellyfin. Confirm that the plugin can reach the Maarfin backend with its plugin key. Use HTTPS for public connections.
 3. In Maarfin Admin → Settings set Client URL to the browser-facing website origin and Jellyfin Server URL to the Jellyfin server visible from the backend. Save and refresh the Jellyfin website bridge section. Use a Jellyfin API key with permission to manage the plugin.
-4. Choose an Injector theme and apply it, or replace a manually installed script. Refresh Jellyfin Web. The new member menu sits beside the notification bell. Existing native Jellyfin clients do not run this script.
+4. Choose an Injector theme and apply it, or replace a manually installed script. Refresh Jellyfin Web. The member menu opens from the profile picture. Existing native Jellyfin clients do not run this script.
 
 Only uniquely linked member accounts can sign in through the bridge. Jellyfin issues a single-use code that expires after 60 seconds. The website redeems it on the configured server, asks for confirmation and creates a two-hour member session. The QR image contains only the renewal page address. Set the website URL correctly before use on other devices.
 
-Requests appear in the existing support queue with the prefix “Media request”. Use in progress for accepted requests. Mark a request resolved after adding the title to notify the member. Requests do not initiate downloads. Use the maintenance announcement tag and set the optional start time for a countdown.
+Requests appear in the existing support queue with the prefix “Media request”. Use in progress for accepted requests. Mark a request resolved after adding the title. Requests do not initiate downloads.
 
-The website settings control portal links, search, requests, notifications, injected branding and optional shared history. Saving settings stores plan rules in the database, overriding the initial environment values. Library changes apply to existing members at the next sync. Sync now can restrict expired members. Site settings are checked about once per minute.
+The website settings control portal links, search, requests, injected branding and optional shared history. Saving settings stores plan rules in the database, overriding the initial environment values. Library changes apply to existing members at the next sync. Sync now can restrict expired members. Site settings are checked about once per minute.
 
-For development, run node build-theme.cjs from jellyfin-plugin before compiling both framework targets. The JavaScript includes notifications.js and website-menu.js.
+For development, run node build-theme.cjs from jellyfin-plugin before compiling both framework targets. The JavaScript includes membership.js and website-menu.js.
 
 ## Web branding in 1.5.1
 
 After updating, reapply the chosen theme under Jellyfin Web appearance if using shared CSS. If using Injector, refresh after restarting Jellyfin or replace the manually pasted script. The header uses the Maarfin wordmark when Jellyfin displays its default logo. The sign-in forms also display it. Native apps keep their own branding.
 
-## Notifications in 1.5.0
-
-Restart the updated Maarfin backend, update the plugin, restart Jellyfin and enable the JavaScript Injector integration below. Replace old manually pasted scripts if you use the manual option. The bell appears in the signed-in Jellyfin Web header. It checks for updates once a minute while the tab is visible. Mark all read stores notice identifiers in this browser for this server and user.
-
-- Publish visible web announcements in Maarfin tagged `maintenance`. The latest five appear until hidden or replaced.
-- Jellyfin supplies up to five movies and episodes added within seven days from libraries available to the viewer.
-- Members with a unique Jellyfin account link get daily reminders in the final seven days before expiration.
-- Add `"devices":3` to an existing plan in JELLYFIN_PLAN_RULES to warn at three active devices. This is a warning threshold only. Existing stream limits and Jellyfin session caps also trigger warnings when reached. An unset limit produces no warning.
-
-The script needs a configured Maarfin plugin for personal alerts. Never put the server key in a browser script.
 
 ## JavaScript Injector integration
 
@@ -96,7 +90,7 @@ When changing the theme CSS in dashboard.html, run `node build-theme.cjs` from j
 
 ## Jellyfin Web appearance in 1.4
 
-For manual installs use Maarfin-2.2.0-jf12.zip for 12.4.0 or Maarfin-2.2.0.zip for 10.11.5. Install one DLL per server.
+For manual installs use Maarfin-2.6.9-jf12.zip for 12.4.0 or Maarfin-2.6.9.zip for 10.11.5. Install one DLL per server.
 
 Open Dashboard → Plugins → Maarfin → Jellyfin Web appearance. Choose a palette and preview it locally. Leaving the page ends the preview. Apply to all users saves a marked block in Jellyfin's custom CSS. Reload the web client after saving. Native apps and clients that disable server CSS may ignore the theme.
 

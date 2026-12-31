@@ -1,29 +1,5 @@
   let bridge = null;
   let usage = null;
-  let loginUrl = '';
-  let retryLogin = 0;
-  async function loginRenewal() {
-    const forms = document.querySelectorAll('#loginPage .manualLoginForm, #loginPage .visualLoginForm');
-    const api = window.ApiClient;
-    if (!forms.length || !api?.getUrl) return;
-    if (!loginUrl && Date.now() > retryLogin) {
-      retryLogin = Date.now() + 60000;
-      try {
-        const info = await api.getJSON(api.getUrl('Maarfin/Bridge/Renewal'));
-        const url = new URL(info.url || info.Url);
-        if (['https:', 'http:'].includes(url.protocol)) loginUrl = url.href;
-      } catch { return; }
-    }
-    if (!loginUrl) return;
-    for (const form of forms) {
-      if (form.querySelector('.mfRenewLink')) continue;
-      const link = node('a', 'Membership expired? Renew on Maarfin');
-      link.className = 'mfRenewLink';
-      link.href = loginUrl;
-      link.style.cssText = 'display:block;text-align:center;padding:12px;color:#c4b5fd;font-weight:600';
-      form.append(link);
-    }
-  }
   let revision = 0;
   let typing;
   const launcher = node('button');
@@ -34,15 +10,10 @@
   launcher.style.cssText = 'position:relative;display:grid;place-items:center;flex:none;width:38px;height:38px;margin:0 7px;padding:2px;border:0;border-radius:50%;background:linear-gradient(130deg,#448aff,#9952ff,#f045ac);color:white;cursor:pointer';
   const face = node('span','M');
   face.style.cssText = 'display:grid;place-items:center;background:#292345;border-radius:50%;width:100%;height:100%;overflow:hidden;font:bold 13px system-ui';
-  const counter = node('span');
-  counter.hidden = true;
-  counter.style.cssText = 'position:absolute;top:-5px;right:-6px;background:#dc2779;border:2px solid #13122c;border-radius:16px;min-width:17px;padding:0 2px;color:white;font:700 11px/17px system-ui';
-  launcher.append(face,counter);
+  launcher.append(face);
   let profileName = '', profileRefresh = 0;
-  function showCount(count) {
-    counter.hidden = !count;
-    counter.textContent = count > 99 ? '99+' : String(count);
-    launcher.setAttribute('aria-label',(profileName || 'Maarfin') + ' profile menu' + (count ? ', ' + count + ' unread notifications' : ''));
+  function labelProfile() {
+    launcher.setAttribute('aria-label', (profileName || 'Maarfin') + ' profile menu');
   }
   async function loadProfile() {
     if (Date.now() < profileRefresh) return;
@@ -54,7 +25,7 @@
       profileName = field(user,'Name') || 'Maarfin';
       const initials = profileName.trim().split(/\s+/).slice(0,2).map(part => Array.from(part)[0]).join('').toUpperCase();
       face.textContent = initials || 'M';
-      showCount(Number(badge.textContent) || 0);
+      labelProfile();
       const tag = field(user,'PrimaryImageTag');
       if (!tag) return;
       const photo = node('img');
@@ -86,7 +57,7 @@
   });
   const hub = node('section');
   hub.className = 'mf-web-panel';
-  hub.style.cssText = panel.style.cssText;
+  hub.style.cssText = 'position:fixed;top:calc(4.5rem + env(safe-area-inset-top));right:12px;width:min(365px,calc(100vw - 24px));max-height:70vh;overflow:auto;box-sizing:border-box;padding:18px;border:1px solid #a78bfa38;border-radius:18px;background:radial-gradient(ellipse at 0 0,#2563eb26,transparent 60%),#0f0f2a;color:#f4f4ff;box-shadow:0 20px 60px #000b,0 0 40px -20px #7c3aed;z-index:1100;font:14px/1.5 "Plus Jakarta Sans",system-ui;overflow-wrap:anywhere';
   hub.setAttribute('aria-label', 'Maarfin account and search');
   const controls = 'background:#ffffff0d;border:1px solid #ffffff1f;border-radius:10px;color:white;font:600 14px "Plus Jakarta Sans",system-ui;margin:4px 5px 4px 0;padding:10px;cursor:pointer';
   const has = feature => bridge?.features?.includes(feature);
@@ -132,8 +103,6 @@
     document.querySelectorAll('video,audio').forEach(player => player.pause());
     if (renewal.open) return;
     clearHub();
-    close();
-    toast.remove();
     const logo = node('img');
     logo.src = wordmark;
     logo.alt = 'Maarfin';
@@ -181,8 +150,6 @@
   function openHub() {
     if (hub.isConnected) return clearHub();
     if (!owner || owner !== identity()) return;
-    close();
-    toast.remove();
     launcher.setAttribute('aria-expanded', 'true');
     document.body.append(hub);
     renderHub();
@@ -196,7 +163,6 @@
     const exit = button('Close', clearHub);
     exit.style.float = 'right';
     hub.replaceChildren(exit, heading);
-    if (!bridge || has('notifications')) hub.append(bell);
     const tabs = [];
     if (has('portal')) tabs.push(['account', 'Account']);
     if (has('search') || has('requests')) tabs.push(['search', has('search') ? 'Search' : 'Request']);
@@ -275,19 +241,6 @@
       avatar.textContent = '';
       avatar.style.backgroundImage = 'url("' + api.getUrl('Users/' + api.getCurrentUserId() + '/Images/Primary', { tag, maxWidth: 116, quality: 90 }) + '")';
     }).catch(() => {});
-  }
-  function renewalBar(target) {
-    const remaining = Date.parse(bridge.expiry) - Date.now();
-    const daysLeft = Math.ceil(remaining / day);
-    if (!(remaining > 0 && daysLeft <= 7)) return;
-    const bar = node('div');
-    bar.setAttribute('role', 'status');
-    bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid #f472b666;background:linear-gradient(120deg,#7c3aed33,#ec489933);font-weight:600';
-    const renew = button('Renew now', () => visit('/member/upgrade'));
-    renew.className = 'mf-renew';
-    renew.style.cssText += ';margin:0;background:linear-gradient(135deg,#2563eb,#7c3aed,#ec4899);border:0';
-    bar.append(node('span', daysLeft === 1 ? 'Your membership ends within 24 hours.' : 'Your membership ends in ' + daysLeft + ' days.'), renew);
-    target.append(bar);
   }
   function membershipProgress(target, info) {
     const end = Date.parse(bridge.expiry);
@@ -440,7 +393,6 @@
       me.catch(() => {});
       profileHeader(card, info, me);
       membershipProgress(card, info);
-      renewalBar(card);
     } else {
       card.append(node('p', 'Sign in on the Maarfin website to link your Jellyfin account.'));
     }
@@ -698,9 +650,8 @@
   function mountBridge(header) {
     if (bridge) setMaarfinBrand(has('branding'));
     if (!header) return;
-    if (!bridge || has('notifications') || has('portal') || has('search') || has('requests')) {
+    if (!bridge || has('portal') || has('search') || has('requests')) {
       loadProfile();
       if (launcher.parentNode !== header) header.prepend(launcher);
     } else { launcher.remove(); clearHub(); }
-    if (bridge && !has('notifications')) { bell.remove(); close(); toast.remove(); showCount(0); badge.textContent = ''; }
   }

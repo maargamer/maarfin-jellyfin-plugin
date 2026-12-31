@@ -9,6 +9,22 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.6.9.1",
+        "targetAbi": "12.4.0.0",
+        "changelog": "Show the renewal prompt only after membership expires, remove new title labels and legacy notification alerts, and keep usage details in the account view.",
+        "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.6.9/Maarfin-2.6.9-jf12.zip",
+        "checksum": "1e4c4dfe8b915c4731b795a08258805f",
+        "timestamp": "2026-12-31T11:47:26.815Z"
+      },
+      {
+        "version": "2.6.9.0",
+        "targetAbi": "10.11.5.0",
+        "changelog": "Show the renewal prompt only after membership expires, remove new title labels and legacy notification alerts, and keep usage details in the account view.",
+        "sourceUrl": "https://github.com/maargamer/maarfin-jellyfin-plugin/releases/download/v2.6.9/Maarfin-2.6.9.zip",
+        "checksum": "8d21ec01277dbbfd04783c3949c82e6f",
+        "timestamp": "2026-12-31T11:47:26.380Z"
+      },
+      {
         "version": "2.6.6.1",
         "targetAbi": "12.4.0.0",
         "changelog": "Updates spotlight playback, profile and notification controls, and removes the forced page background. The reported playback background issue remains unverified on the live server.",

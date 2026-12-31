@@ -5,11 +5,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Maarfin;
 
-internal sealed record Announcement(string Id, string Title, string Body, DateTimeOffset? MaintenanceAt);
-internal sealed record MemberFeed(Announcement[] Notices, DateTimeOffset? Expiry, int Streams, int Devices);
+internal sealed record MemberUsage(int Streams, int Devices);
 
-[ApiController, Authorize, Route("Maarfin/Notifications")]
-public sealed class NotificationsController(ISessionManager sessions, IUserManager users) : ControllerBase
+[ApiController, Authorize, Route("Maarfin/Usage")]
+public sealed class UsageController(ISessionManager sessions, IUserManager users) : ControllerBase
 {
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
@@ -23,10 +22,10 @@ public sealed class NotificationsController(ISessionManager sessions, IUserManag
         timeout.CancelAfter(TimeSpan.FromSeconds(8));
         try
         {
-            var feed = await Memberships.Read<MemberFeed>("notifications/" + id.ToString("N"), timeout.Token);
+            var feed = await Memberships.Read<MemberUsage>("usage/" + id.ToString("N"), timeout.Token);
             var active = sessions.Sessions.Where(s => s.UserId == id && s.IsActive).ToArray();
             return Ok(new {
-                feed.Notices, feed.Expiry, feed.Streams, feed.Devices,
+                feed.Streams, feed.Devices,
                 activeDevices = active.Where(s => !string.IsNullOrEmpty(s.DeviceId)).Select(s => s.DeviceId).Distinct().Count(),
                 playing = active.Count(s => s.NowPlayingItem != null && s.PlayState?.IsPaused != true),
                 sessionLimit = user.MaxActiveSessions,
